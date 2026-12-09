@@ -1,0 +1,17 @@
+﻿day,time,slot,teacher,student,subject,mode,preferred
+月,16:00,D1-1,講師B,生徒03,英語,pair,True
+月,16:00,D1-1,講師D,生徒06,国語,pair,True
+月,16:00,D1-1,講師D,生徒07,理科,pair,True
+月,17:10,D1-2,講師A,生徒02,数学,pair,True
+月,17:10,D1-2,講師A,生徒07,数学,pair,True
+月,17:10,D1-2,講師B,生徒01,英語,pair,True
+月,17:10,D1-2,講師D,生徒03,国語,pair,True
+月,17:10,D1-2,講師D,生徒06,国語,pair,True
+月,18:15,D1-3,講師A,生徒01,数学,pair,True
+月,18:15,D1-3,講師A,生徒02,数学,pair,True
+火,17:10,D2-2,講師B,生徒08,英語,pair,True
+火,18:15,D2-3,講師C,生徒05,英語,pair,True
+火,18:15,D2-3,講師C,生徒08,数学,pair,True
+火,19:20,D2-4,講師C,生徒05,英語,pair,True
+水,17:10,D3-2,講師A,生徒04,理科,solo,True
+水,18:15,D3-3,講師A,生徒04,数学,solo,True
