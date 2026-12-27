@@ -1,4 +1,4 @@
-"""全170本の動作例をChromiumで確認し、専用4本の保存データと印刷内容も検査する。"""
+"""全200本の動作例をChromiumで確認し、専用4本の保存データと印刷内容も検査する。"""
 
 import argparse
 import json
@@ -218,6 +218,118 @@ def check_work_copy(page, tool_id):
     assert result_text() == text, tool_id
 
 
+def check_pro(page, folder):
+    """新着30本の一覧と、5分野の専用画面を操作する。"""
+    base = page.url.split("#")[0]
+
+    def lab_button(name):
+        return page.locator(".lab-view").get_by_role("button", name=name, exact=True)
+
+    def download(name):
+        with page.expect_download() as item:
+            lab_button(name).click()
+        return item.value.path().read_bytes()
+
+    page.goto(base + "#pro")
+    expect(page.locator(".card .new-tag")).to_have_count(30)
+    all_links = set(page.locator(".card a").evaluate_all("links => links.map(a => a.hash)"))
+    seen = set()
+    for group, size in [("branch", 8), ("pedagogy", 4), ("computing", 4), ("inference", 7), ("dynamics", 7)]:
+        tab = page.locator(f'#new-groups a[href="#pro-{group}"]')
+        tab.click()
+        expect(tab).to_have_attribute("aria-current", "true")
+        expect(page.locator(".card")).to_have_count(size)
+        seen.update(page.locator(".card a").evaluate_all("links => links.map(a => a.hash)"))
+    assert len(seen) == 30 and seen == all_links
+
+    page.goto(base + "#family-merge")
+    target = page.get_by_label("送信先の画面で確認した宛先ID")
+    target.fill("F02")
+    lab_button("宛先を照合して表示").click()
+    expect(page.locator(".branch-flag")).to_contain_text("一致しません")
+    expect(page.locator(".branch-letter")).to_have_count(0)
+    target.fill("F01")
+    lab_button("宛先を照合して表示").click()
+    expect(lab_button("本文をテキスト保存")).to_be_disabled()
+    page.locator(".branch-agree input").check()
+    letter = download("本文をテキスト保存").decode("utf-8-sig")
+    assert "学習者A" in letter and "学習者B" not in letter
+    page.get_by_label("文面を確認する生徒ID").select_option("1")
+    expect(target).to_have_value("")
+    expect(page.locator(".branch-letter")).to_have_count(0)
+
+    page.goto(base + "#meta-forest")
+    initial = download("図をSVG保存")
+    lab_button("1件ずつ除外").click()
+    assert download("図をSVG保存") != initial
+
+    page.goto(base + "#robot-arm")
+    lab_button("再生").click()
+    lab_button("停止").click()
+    page.locator(".lab-view input[type=range]").first.fill("0")
+    assert "関節".encode() in download("図をSVG保存")
+
+    page.goto(base + "#exam-forms")
+    expect(lab_button("全版を配布用に印刷")).to_be_visible()
+    page.evaluate("window.originalPrint = window.print; window.print = () => {}")
+    page.emulate_media(media="print")
+    page.locator(".edu-panel button").nth(1).evaluate("b => b.click()")
+    expect(page.locator(".edu-print .edu-paper")).to_have_count(3)
+    path = folder / "forms.pdf"
+    page.pdf(path=str(path), prefer_css_page_size=True)
+    text = subprocess.check_output(["pdftotext", str(path), "-"], text=True)
+    assert text.count("解答用問題冊子") == text.count("\f") == 3 and "正解" not in text and "S01" not in text
+    page.evaluate("window.print = window.originalPrint; window.dispatchEvent(new Event('afterprint'))")
+    page.emulate_media(media="null")
+    expect(page.locator(".edu-print")).to_have_count(0)
+
+    page.goto(base + "#score-link")
+    page.locator(".edu-panel input[type=range]").fill("80")
+    expect(page.locator(".edu-reading")).to_contain_text("80点")
+    assert b"<svg" in download("図をSVG保存")
+    page.goto(base + "#error-rules")
+    group = download("抽出名簿をCSV保存").decode("utf-8-sig")
+    assert "受験ID" in group and "S0" in group
+
+    page.goto(base + "#compass-board")
+    lab_button("前の手順").click()
+    expect(page.get_by_label("表示する作図手順")).to_have_value("6")
+    lab_button("次の手順").click()
+    initial = page.locator("#field-steps").input_value()
+    page.get_by_label("追加する命令").select_option(label="中点")
+    page.get_by_placeholder("新しい名前").fill("K")
+    lab_button("手順を追加").click()
+    expect(page.locator("#field-steps")).to_have_value(initial + "\n中点 K A B")
+    page.locator("#undo").click()
+    expect(page.locator("#field-steps")).to_have_value(initial)
+
+    page.goto(base + "#chip-step")
+    lab_button("条件まで進む").click()
+    expect(page.locator(".edu-reading")).to_contain_text("[8] ← 33")
+    page.goto(base + "#os-dispatch")
+    page.get_by_label("スケジューリング方式").select_option("2")
+    lab_button("次の区間").click()
+    expect(page.get_by_label("実行区間", exact=True)).to_have_value("1")
+    page.goto(base + "#parse-forest")
+    lab_button("次の木").click()
+    expect(page.get_by_label("木の番号")).to_have_value("2")
+
+    page.goto(base + "#pixel-palette")
+    data = download("処理後をPNG保存")
+    assert data.startswith(b"\x89PNG")
+    page.locator(".cs-upload input[type=file]").set_input_files(
+        {"name": "study.png", "mimeType": "image/png", "buffer": data}
+    )
+    picture = page.locator("#field-picture")
+    expect(picture).not_to_have_value("")
+    with page.expect_download() as item:
+        page.locator("#save-work").click()
+    saved = item.value.path().read_text(encoding="utf-8-sig")
+    assert picture.input_value() in saved and "study.png" not in saved
+    page.get_by_role("button", name="見本に戻す").click()
+    expect(picture).to_have_value("")
+
+
 def check_advanced(page, folder):
     """応用20本の絞り込み・専用操作と、配布した用紙から採点表までの流れを確認する。"""
     base = page.url.split("#")[0]
@@ -373,7 +485,7 @@ def check_fifty(page, folder):
     page.locator("#back").click()
     expect(page.locator(".card")).to_have_count(7)
     page.locator('[data-group="all"]').click()
-    expect(page.locator(".card")).to_have_count(170)
+    expect(page.locator(".card")).to_have_count(200)
 
 
 
@@ -394,7 +506,7 @@ def check_new_tools(page, folder):
     page.locator("#back").click()
     expect(page.locator("#archive-info")).to_be_visible()
     page.locator("#clear-search").click()
-    for group, count in [("office", 26), ("college", 31), ("engineering", 32), ("teaching", 22)]:
+    for group, count in [("office", 34), ("college", 38), ("engineering", 39), ("teaching", 26)]:
         page.locator(f'[data-group="{group}"]').click()
         expect(page.locator(".card")).to_have_count(count)
     page.locator('#cards a[href="#writing-grid"]').click()
@@ -411,7 +523,7 @@ def check_new_tools(page, folder):
     page.locator("#sample").click()
     page.locator("#back").click()
     page.locator('[data-group="all"]').click()
-    expect(page.locator(".card")).to_have_count(170)
+    expect(page.locator(".card")).to_have_count(200)
 
 
 def check_note_pdf(page, folder):
@@ -495,12 +607,12 @@ def check_note_pdf(page, folder):
     page.locator("#back").click()
     expect(page.locator(".card")).to_have_count(17)
     page.locator('[data-group="all"]').click()
-    expect(page.locator(".card")).to_have_count(170)
+    expect(page.locator(".card")).to_have_count(200)
 
 
 def check_examples(page):
     links = page.locator("#cards .card a")
-    expect(links).to_have_count(166)
+    expect(links).to_have_count(196)
     for tool_id in links.evaluate_all("links => links.map(link => link.hash)"):
         page.locator(f'#cards a[href="{tool_id}"]').click()
         expect(page.locator("#result")).to_be_visible()
@@ -573,6 +685,7 @@ def exercise(browser, folder, url, file):
         page.goto(url + file)
         if file.startswith("dist/"):
             context.set_offline(True)
+        check_pro(page, folder)
         check_advanced(page, folder)
         check_fifty(page, folder)
         check_new_tools(page, folder)
@@ -581,7 +694,7 @@ def exercise(browser, folder, url, file):
         check_import_and_review(page)
         check(page, folder)
         assert not errors, errors
-        print(f"{file} の全170本を確認しました。")
+        print(f"{file} の全200本を確認しました。")
 
 
 def main():

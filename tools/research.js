@@ -481,6 +481,7 @@
       run: survey,
     },
   ];
+  Object.defineProperty(tools, "probability", { value: { betaTail, tProbability, chiProbability } });
   if (node) module.exports = tools;
   else window.manabi.research = tools;
 })();

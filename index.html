@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>まなびの道具箱 | 授業と自習の便利ツール</title>
-  <meta name="description" content="塾の面談調整、英語と数学の問題作成、大学の実験やレポートに使える170の無料ツール。入力内容の処理はブラウザ内で完結します。">
+  <meta name="description" content="塾の面談調整、英語と数学の問題作成、大学の実験やレポートに使える200の無料ツール。入力内容の処理はブラウザ内で完結します。">
   <link rel="icon" href="assets/logo.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="studios/studios.css">
@@ -23,13 +23,19 @@
   <link rel="stylesheet" href="workshops/academy.css">
   <link rel="stylesheet" href="workshops/models.css">
   <link rel="stylesheet" href="workshops/physics.css">
+  <link rel="stylesheet" href="workshops/branch.css">
+  <link rel="stylesheet" href="workshops/pedagogy.css">
+  <link rel="stylesheet" href="workshops/computing.css">
+  <link rel="stylesheet" href="workshops/inference.css">
+  <link rel="stylesheet" href="workshops/dynamics.css">
 </head>
 <body>
   <header class="site-head">
     <div class="wrap row">
       <a class="brand" href="#home"><img src="assets/logo.svg" alt="" width="39" height="39">まなびの道具箱</a>
       <div class="controls">
-        <a class="past-link" href="#plus">前回の50本</a>
+        <a class="past-link" href="#advanced" data-group="advanced">応用20本</a>
+        <a class="past-link" href="#plus">以前の50本</a>
         <button id="help" aria-label="使い方" class="bare" type="button"><span data-icon="help"></span>使い方</button>
         <a id="saved" href="#saved" class="btn"><span data-icon="bookmark"></span>お気に入り<span id="saved-count">0</span></a>
       </div>
@@ -41,7 +47,8 @@
       <section class="hero">
         <div class="intro">
           <h1><span id="hero-title">授業と自習の</span><span id="hero-end">便利ツール</span></h1>
-          <p id="intro-text">授業の準備から実験データの分析まで。<br class="mobile">作業を保存して再開できる全170本。</p>
+          <p id="intro-text">授業の準備から実験データの分析まで。<br class="mobile">作業を保存して再開できる全200本。</p>
+          <p id="intro-pro" hidden>教室の仕事と大学の演習を、<br class="mobile">手元のデータや動かせる図で試せます。</p>
           <p id="intro-advanced" hidden>自分のデータで計算し、<br class="mobile">グラフや図を動かして確かめられます。</p>
           <label class="finder">
             <span data-icon="search"></span>
@@ -49,6 +56,7 @@
             <kbd>/</kbd>
           </label>
         </div>
+        <img src="assets/robotics.svg" class="illustration pro-art" alt="">
         <img src="assets/laboratory.svg" class="illustration lab-art" alt="">
         <img src="assets/desktop.svg" class="illustration" alt="">
       </section>
@@ -60,7 +68,7 @@
       <nav id="new-groups" aria-label="追加ツールの分野で絞り込む" hidden></nav>
       <div class="row" id="archive-info" hidden>
         <span id="release-title">以前の追加分</span>
-        <a href="#advanced" class="back">応用20本を見る<span data-icon="arrow"></span></a>
+        <a href="#pro" class="back">新着30本を見る<span data-icon="arrow"></span></a>
       </div>
       <div class="row" id="search-info" hidden>
         <span role="status" id="match-count"></span>
@@ -136,15 +144,15 @@
       <button class="bare close" aria-label="閉じる" type="button"><span data-icon="x"></span></button>
     </div>
     <h3>1　使いたいツールを探す</h3>
-    <p>「応用20本」では分野別にシミュレーションや演習を探せます。分野を選ぶか、検索欄にキーワードを入力します。カードの右上にあるしおりを押すと、お気に入りに登録できます。</p>
-    <p>過去の追加分も開けます。<a href="#plus">50本の一覧</a> ・ <a href="#latest">17本の一覧</a> ・ <a href="#new">32本の一覧</a></p>
+    <p>「新着30本」や「応用20本」では分野別にシミュレーションや演習を探せます。分野を選ぶか、検索欄にキーワードを入力します。カードの右上にあるしおりを押すと、お気に入りに登録できます。</p>
+    <p><a href="#pro">新着30本</a> ・ <a href="#advanced">応用20本</a> ・ <a href="#plus">50本の一覧</a> ・ <a href="#latest">17本の一覧</a> ・ <a href="#new">32本の一覧</a></p>
     <h3>2　入力例を自分の内容に置き換える</h3>
-    <p>各ツールは架空の例を表示します。入力を変更したら、入力欄の下にあるボタンを押してください。全ツールで同じタブ内の作業を保持します。再読み込みや終了の前に保存してください。分野別の166本は「案を残す」で比較用の結果を8件まで記録できます。「作業を保存」で案を含めて書き出し、次回は「読込」で再開できます。</p>
+    <p>各ツールは架空の例を表示します。入力を変更したら、入力欄の下にあるボタンを押してください。全ツールで同じタブ内の作業を保持します。再読み込みや終了の前に保存してください。分野別の196本は「案を残す」で比較用の結果を8件まで記録できます。「作業を保存」で案を含めて書き出し、次回は「読込」で再開できます。</p>
     <h3>3　結果を利用する</h3>
     <p>「新規」は現在のツールの入力・案・履歴をまとめて消去します。「クリア」は案と履歴を残して入力欄を空にします。教材や測定値を入力するときは、複数行の欄にUTF-8のファイルをそのまま読み込めます。</p>
     <p>結果はコピーや印刷ができます。表はCSVで保存できます。解答を開くと解答もコピー・印刷に含まれ、印刷時は別のページから始まります。</p>
     <h3>データの扱い</h3>
-    <p>ブラウザに自動保存するのはお気に入りのツールIDだけです。手動で書き出すファイルには入力内容が含まれます。講義の音声ファイルは保存対象外です。マークシート採点では答案画像を保存しません。板書・ノートの作業ファイルには切り抜く前の画像も残ります。ブラウザの設定によっては保存できません。氏名の代わりに記号を使い、出力したファイルやクリップボードの扱いにご注意ください。</p>
+    <p>ブラウザに自動保存するのはお気に入りのツールIDだけです。手動で書き出すファイルには入力内容が含まれます。画像の減色では縮小画像も作業ファイルに含まれます。講義の音声ファイルは保存対象外です。マークシート採点では答案画像を保存しません。板書・ノートの作業ファイルには切り抜く前の画像も残ります。ブラウザの設定によっては保存できません。氏名の代わりに記号を使い、出力したファイルやクリップボードの扱いにご注意ください。</p>
     <div class="row guide-controls">
       <button type="button" class="bare" id="discard">このタブの作業内容を消去</button>
       <button type="button" class="btn close">閉じる</button>
@@ -199,6 +207,16 @@
   <script src="workshops/academy.js"></script>
   <script src="workshops/models.js"></script>
   <script src="workshops/physics.js"></script>
+  <script src="tools/branch.js"></script>
+  <script src="tools/pedagogy.js"></script>
+  <script src="tools/computing.js"></script>
+  <script src="tools/inference.js"></script>
+  <script src="tools/dynamics.js"></script>
+  <script src="workshops/branch.js"></script>
+  <script src="workshops/pedagogy.js"></script>
+  <script src="workshops/computing.js"></script>
+  <script src="workshops/inference.js"></script>
+  <script src="workshops/dynamics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

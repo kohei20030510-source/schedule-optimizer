@@ -1,0 +1,29 @@
+.cs-registers, .cs-memory { display: grid; gap: 5px; grid-template-columns: repeat(8, minmax(0,1fr)); }
+.cs-registers button, .cs-memory span { background: white; display: grid; font: 14px/1.6 monospace; padding: 4px; border-radius: 7px; text-align: center; }
+.cs-registers [aria-pressed=true] { outline: 2px solid var(--green); }
+.cs-registers .changed, .cs-memory .changed { background: #ffe0b8; color: #6c3213; }
+.cs-memory small, .cs-registers small { color: #54746f; }
+.cs-memory span { font-size: 12px; }
+.cs-list { background: #172f33; color: #d5ebe7; border-radius: 12px; padding: 10px; font: 15px/1.65 monospace; overflow-wrap: anywhere; }
+.cs-list div { padding-inline: 7px; }
+.cs-list .active { background: #77e4bd; color: #123630; border-radius: 5px; }
+.cs-binary { color: #155e52; font: 15px monospace; }
+.cs-scroll { overflow: auto; max-height: 475px; border-radius: 11px; background: white; }
+.cs-scroll svg { width: auto; height: auto; min-width: 100%; }
+.cs-chart-row { min-width: max-content; display: flex; justify-content: center; }
+.cs-chart-row button { background: #f1f4f5; display: grid; gap: 2px; place-content: center; margin: 3px; font-size: 14px; min-width: 70px; padding: 6px; border-radius: 7px; }
+.cs-chart-row .branch { background: #c2eddf; }
+.cs-chart-row [aria-pressed=true] { outline: 2px solid #a94b29; }
+.cs-raster { max-height: 480px; width: 100%; object-fit: contain; cursor: ew-resize; image-rendering: pixelated; border-radius: 9px; }
+.cs-colors { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-colors .btn { padding: 5px 7px; font: 13px monospace; }
+.cs-colors svg { width: 19px; height: 19px; border-radius: 2px; }
+@media (max-width: 590px) {
+  .cs-registers, .cs-memory { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cs-binary { font-size: 13px; }
+}
+@media print {
+  .cs-scroll { max-height: none; overflow: hidden; }
+  .cs-scroll svg { width: 100%; }
+  .cs-chart-row { display: none; }
+}

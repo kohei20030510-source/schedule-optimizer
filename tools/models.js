@@ -809,6 +809,7 @@
     };
   });
 
+  Object.defineProperty(tools, "factor", { value: factor });
   if (node) module.exports = tools;
   else window.manabi.models = tools;
 })();

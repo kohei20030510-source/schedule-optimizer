@@ -1,0 +1,74 @@
+.branch-view {
+  min-width: 0; overflow-wrap: anywhere; font-size: 14px; color: #204336; font-variant-numeric: tabular-nums;
+}
+.branch-view h4 { font-size: 16px; line-height: 1.65; margin: 0; }
+.branch-view > * + *, .branch-private > * + * { margin: 12px 0 0; }
+.branch-view .hint { line-height: 1.65; margin: 9px 0 0; }
+.branch-note {
+  background: #eef6f1; white-space: pre-line; border-radius: 10px; padding: 12px 14px;
+  color: #174637; line-height: 1.8; margin-bottom: 0;
+}
+.branch-flag { color: #a03911; font-weight: 700; }
+.branch-controls { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+.branch-controls:has(> [hidden]:only-child) { display: none; }
+.branch-controls :is(select, input[type=range]) {
+  flex: 1 1 10em; accent-color: var(--green); text-overflow: ellipsis;
+}
+.branch-view :is(input[type=text], select, textarea) {
+  min-height: 42px; border: 1px solid #c4d5cd; border-radius: 8px; background: white; color: #12392a;
+  font-size: 15px; padding: 9px; max-width: 100%; min-width: 0;
+}
+.branch-view button { font-size: 14px; line-height: 1.5; white-space: normal; max-width: 100%; }
+.branch-view button:disabled { cursor: default; opacity: .55; }
+.branch-graph { margin-inline: 0; }
+.branch-graph > div { padding: 2px; border: 1px solid #d9e4de; background: white; border-radius: 12px; }
+.branch-graph svg { display: block; width: 100%; height: auto; fill: #214339; stroke: none; }
+.branch-graph button { display: block; margin: 4px 0 0 auto; color: var(--green); }
+.branch-stack { display: grid; gap: 9px; max-height: 345px; overflow-y: auto; }
+.branch-meter { display: grid; gap: 9px; grid-template-columns: minmax(4em, 1fr) 2fr minmax(3em, auto); align-items: center; }
+.branch-meter > span:last-child { text-align: right; }
+.branch-track { background: #e9efed; border-radius: 6px; height: 11px; overflow: hidden; }
+.branch-track > div { background: #26795c; height: 100%; border-radius: inherit; }
+.branch-track > .branch-warn { background: #c25d29; }
+.branch-routes { display: grid; grid-template-columns: 1fr .6fr 1fr; gap: 8px; align-items: stretch; text-align: center; }
+.branch-routes > div { display: grid; gap: 4px; border-radius: 12px; border: 1px solid #c6dad0; padding: 12px 5px; }
+.branch-routes strong { color: #10533a; font-size: 16px; }
+.branch-routes .branch-path { border: 0; align-content: center; color: #1c6750; }
+.branch-path span:nth-child(2) { line-height: 1; font-size: 30px; }
+.branch-days {
+  display: grid; gap: 5px; grid-template-columns: repeat(auto-fill,minmax(4.3rem,1fr)); max-height: 325px;
+  overflow-y: auto; padding: 3px;
+}
+.branch-days button, .branch-schedule button {
+  white-space: pre-line; padding: 8px; border: 1px solid #c9dcd1; border-radius: 8px; background: #f5faf7; color: #174738;
+}
+.branch-days .branch-absent { color: #8d3d15; background: #fff1dd; border-color: #e3c4a8; }
+.branch-days .branch-muted { opacity: .45; }
+.branch-days [aria-pressed=true] { box-shadow: 0 0 0 2px var(--green); }
+.branch-schedule { display: grid; gap: 7px; }
+.branch-schedule > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #e4ece7; padding-bottom: 7px; }
+.branch-schedule > div > span { flex: 0 0 10em; }
+.branch-schedule [aria-pressed=true] { background: #136750; color: white; border-color: #136750; }
+.branch-entry { display: grid; gap: 6px; }
+.branch-agree { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 12px; }
+.branch-agree input { flex: none; width: 18px; height: 18px; accent-color: var(--green); }
+.branch-letter {
+  padding: 15px; white-space: pre-wrap; line-height: 1.8; border: 1px solid #c5d7cd;
+  border-radius: 10px; background: white; color: #163c2e;
+}
+.branch-private textarea { width: 100%; }
+@media (max-width: 540px) {
+  .branch-controls select { flex-basis: 100%; }
+  .branch-view :is(select,input[type=text],textarea) { font-size: 16px; }
+  .branch-meter { font-size: 13px; gap: 5px; }
+  .branch-schedule > div > span { flex: 1 1 100%; }
+  .branch-routes { gap: 2px; font-size: 13px; }
+  .branch-routes strong { font-size: 15px; }
+  .branch-view button { font-size: 13px; }
+}
+@media print {
+  .branch-stack, .branch-days { max-height: none; overflow: visible; }
+  .branch-meter, .branch-note, .branch-routes { break-inside: avoid; }
+  .branch-view :is(.branch-track,.branch-stack,.branch-days,.branch-schedule) { print-color-adjust: exact; }
+  .branch-private { display: none !important; }
+}

@@ -441,5 +441,6 @@
   }
 
   const modes = { "score-forecast": forecast, "pca-map": pca, "cluster-lab": cluster, "tree-lab": tree, "curve-fit": fit };
+  window.manabi.modelCharts = { view, plot, panel, draw, line, text, short, fmt, integerTicks, palette };
   window.manabi.modelsView = (id, data, ui) => modes[id](id, data, ui);
 })();

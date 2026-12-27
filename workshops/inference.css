@@ -1,0 +1,22 @@
+.inference-view .model-options label {
+  flex-basis: 180px;
+}
+.inference-view .model-options .model-slider {
+  flex-basis: 208px;
+}
+.inference-view .model-detail {
+  border-left: 3px solid var(--green);
+  padding: 2px 0 2px 9px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.inference-view .model-drawing g[cursor="pointer"]:hover > rect:first-of-type {
+  fill-opacity: 0.12;
+}
+.inference-view .model-drawing circle[cursor="pointer"]:hover {
+  stroke: #193a37;
+  stroke-width: 2;
+}
+@media print {
+  .inference-view .model-detail { border: none; padding: 0; }
+}

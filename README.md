@@ -1,10 +1,83 @@
 # まなびの道具箱
 
-[応用20本を開く](https://kohei20030510-source.github.io/schedule-optimizer/#advanced) ・ [ブラウザで全170本を使う](https://kohei20030510-source.github.io/schedule-optimizer/)
+[新着30本を開く](https://kohei20030510-source.github.io/schedule-optimizer/#pro) ・ [応用20本を開く](https://kohei20030510-source.github.io/schedule-optimizer/#advanced) ・ [ブラウザで全200本を使う](https://kohei20030510-source.github.io/schedule-optimizer/)
 
-授業や自習で使える170本のツールをGitHub Pagesで公開しています。スマートフォンやパソコンのブラウザから、ダウンロードやログインなしで使えます。
+授業や自習で使える200本のツールをGitHub Pagesで公開しています。スマートフォンやパソコンのブラウザから、ダウンロードやログインなしで使えます。
 
 [面談管理](https://kohei20030510-source.github.io/schedule-optimizer/#meetings) ・ [テスト分析レポート](https://kohei20030510-source.github.io/schedule-optimizer/#analysis) ・ [数学テスト編集室](https://kohei20030510-source.github.io/schedule-optimizer/#paper) ・ [板書・ノートのPDF化](https://kohei20030510-source.github.io/schedule-optimizer/#note-pdf)
+
+## 新着30本の直リンク
+
+[塾の実務](https://kohei20030510-source.github.io/schedule-optimizer/#pro-branch) ・ [授業・教材](https://kohei20030510-source.github.io/schedule-optimizer/#pro-pedagogy) ・ [情報科学](https://kohei20030510-source.github.io/schedule-optimizer/#pro-computing) ・ [統計・研究](https://kohei20030510-source.github.io/schedule-optimizer/#pro-inference) ・ [工学・物理](https://kohei20030510-source.github.io/schedule-optimizer/#pro-dynamics)
+
+［新着30本］を開き、分野を選びます。どのツールも架空の入力例ですぐに操作できます。［案を残す］で元の条件を控えてから、予算や試験の枠、分析条件などを変えて結果を比べられます。以前の追加分は［使い方］の一覧から開けます。
+
+![新着30本と分野別の絞り込み](docs/pro.png)
+
+### [塾の実務 8本](https://kohei20030510-source.github.io/schedule-optimizer/#pro-branch)
+
+[入力例・操作方法・計算の前提](docs/branch.md)
+
+| ツール | できること |
+| --- | --- |
+| [校舎間の教材移送と費用最適化](https://kohei20030510-source.github.io/schedule-optimizer/#branch-transfer) | 不足校へ余剰教材を回し、直送と中継を含めた最安の移送順・配送料・残数を計算します。 |
+| [校舎別の広告効果と予算配分](https://kohei20030510-source.github.io/schedule-optimizer/#ad-budget) | 広告費を増やしたときの入塾見込と利益の変化を比べ、受入枠・配分上限を守って予算を配ります。 |
+| [欠席の連鎖と曜日の偏り検知](https://kohei20030510-source.github.io/schedule-optimizer/#attendance-alert) | 休講を除いた連続欠席、特定の曜日への集中、直近の変化を分けて、事情を確認したい生徒を絞ります。 |
+| [履修者の重複を避ける試験時間割](https://kohei20030510-source.github.io/schedule-optimizer/#exam-coloring) | 同じ生徒が受ける選択科目を別の枠に配置し、使用枠数と休憩が短い組み合わせを減らします。 |
+| [備品の故障分析と予防交換計画](https://kohei20030510-source.github.io/schedule-optimizer/#asset-reliability) | 自習用PCなど同種機器の故障履歴と稼働中の期間から、故障リスクと交換間隔ごとの費用を推定します。 |
+| [保護者アンケートの優先改善マップ](https://kohei20030510-source.github.io/schedule-optimizer/#family-survey) | 重要度と満足度を四つの領域に分け、回答者の組み合わせが変わっても改善候補が安定するか検証します。 |
+| [保護者連絡の差し込みと宛先照合](https://kohei20030510-source.github.io/schedule-optimizer/#family-merge) | 名簿と予定の宛先・表示名・連絡可否を照合して、面談や振替のお知らせを家庭ごとに確認し、1件ずつ取り出します。 |
+| [二重採点の公平な担当割当](https://kohei20030510-source.github.io/schedule-optimizer/#grading-roster) | 科目・担当不可・上限を守り、同じ答案の二重採点を別の人に分けます。講師別の担当票も作れます。 |
+
+### [授業・教材 4本](https://kohei20030510-source.github.io/schedule-optimizer/#pro-pedagogy)
+
+[入力例・操作方法・計算の前提](docs/pedagogy.md)
+
+| ツール | できること |
+| --- | --- |
+| [別版の問題冊子と解答記号の復元](https://kohei20030510-source.github.io/schedule-optimizer/#exam-forms) | 大問と選択肢の並びが違う冊子を作成し、版ごとの回答を元の設問順・選択肢に戻して採点します。 |
+| [異なる模試の等百分位換算](https://kohei20030510-source.github.io/schedule-optimizer/#score-link) | 満点や難度が違う2回の模試で、集団内の同じ順位に相当する得点を推定し、標本による幅も表示します。 |
+| [誤答パターンの発見と補習グループ抽出](https://kohei20030510-source.github.io/schedule-optimizer/#error-rules) | 1〜2項目のつまずきと一緒に起きやすい別の誤答を探し、該当者と比較対象を抽出します。 |
+| [動かせる作図と交点の検証](https://kohei20030510-source.github.io/schedule-optimizer/#compass-board) | 点・直線・円から図形を組み立て、点を動かして交点や長さの変化を確かめます。作図手順の再生にも対応。 |
+
+### [情報科学 4本](https://kohei20030510-source.github.io/schedule-optimizer/#pro-computing)
+
+[入力例・操作方法・計算の前提](docs/computing.md)
+
+| ツール | できること |
+| --- | --- |
+| [16ビット仮想CPUと命令トレース](https://kohei20030510-source.github.io/schedule-optimizer/#chip-step) | 短いプログラムを書き、レジスタ・ビット列・メモリが命令ごとにどう変化するかを前後にたどります。 |
+| [OSのプロセス実行順と待ち時間](https://kohei20030510-source.github.io/schedule-optimizer/#os-dispatch) | 到着順・最短残り時間・ラウンドロビン・最高応答比の実行区間と、切替の負担や応答の遅れを比較します。 |
+| [文法の曖昧性と構文木の探索](https://kohei20030510-source.github.io/schedule-optimizer/#parse-forest) | 自分で書いた文法から可能な構文木の数を求め、文の一部や別の解釈を選んで枝分かれを追えます。 |
+| [画像の減色と誤差拡散の実験](https://kohei20030510-source.github.io/schedule-optimizer/#pixel-palette) | 写真の代表色を抽出し、色を減らしたときに生じる階調の段差をディザ処理の有無で比べます。 |
+
+### [統計・研究 7本](https://kohei20030510-source.github.io/schedule-optimizer/#pro-inference)
+
+[入力例・操作方法・計算の前提](docs/inference.md)
+
+| ツール | できること |
+| --- | --- |
+| [生存時間解析とログランク検定](https://kohei20030510-source.github.io/schedule-optimizer/#survival-curve) | 試験終了まで故障しなかった機器も含めて残存率を推定し、2条件の寿命を同じ観測期間で比較します。 |
+| [一元配置分散分析と多重比較](https://kohei20030510-source.github.io/schedule-optimizer/#group-anova) | 3群以上の測定値のばらつきと平均を比べ、どの組の差が大きいかを多重性を考慮して確認します。 |
+| [ROC・適合率再現率曲線と判定しきい値](https://kohei20030510-source.github.io/schedule-optimizer/#roc-threshold) | 検査スコアから見逃しと誤検出の費用を比べ、感度の下限を満たす判定条件を探します。 |
+| [二値ロジスティック回帰とオッズ比](https://kohei20030510-source.github.io/schedule-optimizer/#odds-model) | 製造条件など複数の測定値から成功率をモデル化し、他の条件を一定にしたときのオッズ比と推定の不確かさを求めます。 |
+| [メタ分析とフォレストプロット](https://kohei20030510-source.github.io/schedule-optimizer/#meta-forest) | 複数の研究の推定値と標準誤差を統合し、結果のばらつきや特定の研究を外したときの変化を確認します。 |
+| [時系列の変化点と区間比較](https://kohei20030510-source.github.io/schedule-optimizer/#change-points) | センサーの記録を平均がほぼ一定の区間に分け、変化の位置と大きさを比較します。指定した区間数での最適な分割も調べられます。 |
+| [要因実験の主効果と交互作用](https://kohei20030510-source.github.io/schedule-optimizer/#factorial-design) | 温度や圧力など2水準の条件を組み合わせ、どの要因が応答を変えるか、他の条件で効果が逆転しないかを調べます。 |
+
+### [工学・物理 7本](https://kohei20030510-source.github.io/schedule-optimizer/#pro-dynamics)
+
+[入力例・操作方法・計算の前提](docs/dynamics.md)
+
+| ツール | できること |
+| --- | --- |
+| [二重振り子の非線形運動](https://kohei20030510-source.github.io/schedule-optimizer/#double-pendulum) | 初期角を少しずらした2組を同時に動かし、先端の軌跡とエネルギー保存を調べます。 |
+| [連成ばねの固有モード解析](https://kohei20030510-source.github.io/schedule-optimizer/#spring-modes) | ばねでつないだ複数の質点の振動数と形状を求め、初期変位・速度による自由振動を再構成します。 |
+| [風と空気抵抗のあるボールの軌道](https://kohei20030510-source.github.io/schedule-optimizer/#ball-flight) | ボールの寸法と質量から抗力と揚力を計算し、飛行中の速度や着地位置を真空中の軌道と比べます。 |
+| [多重スリットの回折と干渉](https://kohei20030510-source.github.io/schedule-optimizer/#slit-optics) | 単スリットの包絡と複数のスリットの干渉を重ね、2波長の明線のずれや欠級を調べます。 |
+| [点電荷の電位と電気力線](https://kohei20030510-source.github.io/schedule-optimizer/#electric-field) | 正負の点電荷を平面上に配置し、電位の正負や電場の大きさ、電気力線の向きを調べます。 |
+| [平面ロボットアームの逆運動学](https://kohei20030510-source.github.io/schedule-optimizer/#robot-arm) | 手先の経路が届く範囲にあるかを区間ごとに判定し、2関節の角度と角速度を計算します。 |
+| [カルマンフィルタでの位置推定](https://kohei20030510-source.github.io/schedule-optimizer/#kalman-track) | 時刻と平面座標の記録から、欠測や外れ値を考慮して位置と速度を推定し、平滑化した軌跡と比べます。 |
 
 ## 応用20本の直リンク
 
@@ -64,13 +137,13 @@
 
 工学実験は学習用のモデルです。実際の強度や安全性を保証するものではありません。得点や収支の予測は入力と仮定によって変わります。画像採点はこのツール専用の用紙に対応し、返却前に原本との照合が必要です。
 
-## [前回追加した50本の一覧](https://kohei20030510-source.github.io/schedule-optimizer/#plus)
+## [以前に追加した50本の一覧](https://kohei20030510-source.github.io/schedule-optimizer/#plus)
 
 [塾の現場](https://kohei20030510-source.github.io/schedule-optimizer/#plus-school) ・ [教科指導](https://kohei20030510-source.github.io/schedule-optimizer/#plus-lessons) ・ [学生生活](https://kohei20030510-source.github.io/schedule-optimizer/#plus-undergrad) ・ [調査・分析](https://kohei20030510-source.github.io/schedule-optimizer/#plus-research) ・ [工学・設計](https://kohei20030510-source.github.io/schedule-optimizer/#plus-design)
 
-［前回の50本］を開き、［塾の現場］などの分野を選ぶと、その分野に絞れます。スマートフォンでは［使い方］からも開けます。リンクを共有しても入力した内容は含まれません。
+［以前の50本］を開き、［塾の現場］などの分野を選ぶと、その分野に絞れます。スマートフォンでは［使い方］からも開けます。リンクを共有しても入力した内容は含まれません。
 
-![前回の50本と分野別の絞り込み](docs/plus.png)
+![以前の50本と分野別の絞り込み](docs/plus.png)
 
 ### [塾の現場 13本](https://kohei20030510-source.github.io/schedule-optimizer/#plus-school)
 
@@ -193,7 +266,7 @@
 
 ![まなびの道具箱の検索欄とツール一覧](docs/catalog.png)
 
-## 分野別の166本を使う
+## 分野別の196本を使う
 
 | 分野と使い方 | できることの例 |
 | --- | --- |
@@ -328,6 +401,8 @@ S02,A,B,C
 
 ## データの扱い
 
+- 保護者連絡の宛先照合では自動送信を行いません。名簿と作成した文面は必ず確認してください。配布用の問題冊子は専用ボタンから印刷してください。通常印刷には正解も含みます。
+- 画像の減色では、作業用JSONに長辺320ピクセル以内の画像が残ります。保護者連絡や採点のJSONには、照合名簿や回答も含まれます。
 - マークシート採点では、答案画像を作業ファイルに含めません。受験IDや読み取った解答は採点表に追加してから保存します。
 - 講義の音声は端末にあるファイルを一時的に再生します。作業ファイルには録音を含めず、再開時にもう一度同じファイルを選びます。
 - 採点番号の対応表は教室内の管理用です。匿名採点用の資料と分けて管理してください。配布用の問題を作成するときは、解答や解説図の表示設定を確認してください。
@@ -340,7 +415,7 @@ S02,A,B,C
 
 プログラムと入力例の作成に生成AIを使用しています。収録している問題と入力例は動作確認や練習に使えるように作成しました。授業や採点で使う場合は、問題文・解答・配点の確認をお願いします。
 
-`tools/` に分野別の計算処理、`workshops/` に166本の詳細設定・記録・比較・練習機能、`studios/` に専用4本の画面と処理、`tests/` にテストがあります。Node.js 24 を用意し、`index.html` があるフォルダで次のコマンドを実行します。追加パッケージは不要です。
+`tools/` に分野別の計算処理、`workshops/` に196本の詳細設定・記録・比較・練習機能、`studios/` に専用4本の画面と処理、`tests/` にテストがあります。Node.js 24 を用意し、`index.html` があるフォルダで次のコマンドを実行します。追加パッケージは不要です。
 
 ```sh
 node scripts/build.js
@@ -363,4 +438,4 @@ python -m playwright install chromium
 python scripts/browser_check.py
 ```
 
-既存のChromiumを使う場合は、2行目を省き、3行目に `--chromium` と実行ファイルのパスを追加できます。テスト中は端末内で確認用サーバーが動きます。通常版と単体版の全170本で、入力例と作業の保存・再読込を試します。分野別の166本では案の比較や操作の取消、専用ツールでは個人別出力や印刷結果、写真の並べ替えとPDFの再生成も確認します。応用20本の絞り込み、記号微分・個別演習・3D機構の操作、マークシートの印刷と模擬画像の読取、前回の50本の絞り込み、無音のテストファイルを使った区間再生、音声を含まないメモの保存も検査します。
+既存のChromiumを使う場合は、2行目を省き、3行目に `--chromium` と実行ファイルのパスを追加できます。テスト中は端末内で確認用サーバーが動きます。通常版と単体版の全200本で、入力例と作業の保存・再読込を試します。分野別の196本では案の比較や操作の取消、専用ツールでは個人別出力や印刷結果、写真の並べ替えとPDFの再生成も確認します。新着30本の絞り込み、配布用の問題冊子に正解が混入していないこと、作図・実行履歴・構文木の操作、画像の減色とPNG保存を確認します。応用20本の絞り込み、記号微分・個別演習・3D機構の操作、マークシートの印刷と模擬画像の読取、以前の50本の絞り込み、無音のテストファイルを使った区間再生、音声を含まないメモの保存も検査します。

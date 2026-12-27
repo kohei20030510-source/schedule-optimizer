@@ -8,12 +8,13 @@ const { plainText, csv } = require("../export.js");
 const groups = ["classroom", "operations", "study", "materials", "math", "campus"];
 const tools = groups.flatMap(group => require("../tools/" + group + ".js"));
 const project = require("../workshops/project.js");
-for (const group of ["office", "teaching", "college", "engineering", "desk", "seminar", "lab", "school", "lessons", "undergrad", "research", "design", "academy", "scanner", "logic", "models", "physics", "mechanism"]) {
+for (const group of ["office", "teaching", "college", "engineering", "desk", "seminar", "lab", "school", "lessons", "undergrad", "research", "design", "academy", "scanner", "logic", "models", "physics", "mechanism",
+  "branch", "pedagogy", "computing", "inference", "dynamics"]) {
   for (const tool of require("../tools/" + group + ".js")) tools.push(project.integrated(tool, group));
 }
 
-test("分野別166本の識別子と各ツールの入力項目は重複しない", () => {
-  assert.equal(tools.length, 166);
+test("分野別196本の識別子と各ツールの入力項目は重複しない", () => {
+  assert.equal(tools.length, 196);
   assert.equal(new Set(tools.map(t => t.id)).size, tools.length);
   for (const t of tools) {
     assert.match(t.id, /^[a-z]+(-[a-z]+)*$/);

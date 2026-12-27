@@ -101,7 +101,7 @@ kbd { color: #707d77; border: 1px solid var(--border); border-radius: 5px; paddi
   color: var(--secondary); font-size: 14px; letter-spacing: .02em;
   padding: 13px 3px 15px; position: relative;
 }
-.filter[data-group=advanced] { color: #a34814; }
+.filter[data-group=pro] { color: #a34814; }
 .new-tag { background: #fff1e4; color: #94410c; font-size: 11px; padding: 1px 6px; border-radius: 4px; }
 .filter svg { width: 19px; height: 19px; }
 .filter[aria-pressed=true], .filter:hover { color: var(--green); }
@@ -360,7 +360,7 @@ dialog p { font-size: 14px; color: var(--secondary); }
 }
 
 /* 応用ツールの一覧と専用グラフ */
-.lab-art, .advanced-catalog .illustration:not(.lab-art) { display: none; }
+.pro-art, .lab-art, .advanced-catalog .illustration:not(.lab-art) { display: none; }
 .advanced-catalog .lab-art { display: block; }
 .advanced-catalog .hero { background: #e0f3ec; border-color: #c7e7de; }
 .advanced-catalog .hero::before {
@@ -383,4 +383,18 @@ dialog p { font-size: 14px; color: var(--secondary); }
 @media print {
   .lab-view figure { break-inside: avoid; }
   .lab-view :is(button, select) { display: none !important; }
+}
+
+/* 新着30本 */
+.pro-catalog .illustration:not(.pro-art) { display: none; }
+.pro-catalog .pro-art { display: block; }
+.pro-catalog .hero { background: #e7f1fb; border-color: #cbdfee; }
+.pro-catalog .hero::before {
+  background-image: linear-gradient(90deg,#2c628718 1px,transparent 1px), linear-gradient(#2c628718 1px,transparent 1px);
+}
+.pro-catalog #hero-end { margin-left: .23em; }
+.fresh-tag { color: #165280; background: #e3f0fc; }
+#guide a { color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 900px) {
+  .past-link[href="#plus"] { display: none; }
 }

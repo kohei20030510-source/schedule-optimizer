@@ -1,0 +1,49 @@
+.dyn-card {
+  border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  background: #f8fbfc; color: #243e47; container-type: inline-size;
+}
+.dyn-options, .dyn-menu, .dyn-slide, .dyn-timeline, .dyn-footer, .dyn-print {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
+}
+.dyn-options, .dyn-timeline { margin-bottom: 12px; }
+.dyn-timeline:empty { display: none; }
+.dyn-menu, .dyn-slide, .dyn-print, .dyn-zoom {
+  gap: 7px; min-width: 0; font-size: 13px; font-weight: 600;
+}
+.dyn-menu select {
+  background: #fff; font-size: 14px; font-weight: 500; padding: 7px 9px;
+  color: #183a48; border-radius: 8px; border: 1px solid #b9ced4;
+}
+.dyn-slide { flex: 1 0 min(100%, 206px); }
+.dyn-slide input { flex: 1 1 70px; margin: 0; accent-color: var(--green); }
+.dyn-slide output { color: var(--green); min-width: 4em; font-variant-numeric: tabular-nums; text-align: right; }
+.dyn-card .dyn-play { font-weight: 600; background: #00665c; color: #fff; padding: 8px 15px; }
+.dyn-canvas { overflow: auto; border-radius: 10px; border: 1px solid #d8e4e8; }
+.dyn-canvas svg { display: block; height: auto; width: 100%; fill: none; stroke: none; stroke-width: 1; }
+.dyn-canvas [data-pick] { cursor: crosshair; }
+.dyn-details {
+  margin-top: 12px; display: grid; gap: 7px 12px; line-height: 1.4;
+  grid-template-columns: repeat(auto-fit, minmax(min(124px,100%), 1fr));
+}
+.dyn-details span { font-size: 12px; display: block; color: var(--secondary); }
+.dyn-details strong { font-size: 14px; color: #153c48; font-variant-numeric: tabular-nums; }
+.dyn-footer { margin-top: 12px; justify-content: space-between; }
+.dyn-footer .btn { padding: 7px 9px; font-size: 13px; }
+.dyn-print, .dyn-zoom { cursor: pointer; font-weight: 400; }
+.dyn-zoom { display: none; }
+.dyn-print input, .dyn-zoom input { width: 16px; height: 16px; accent-color: var(--green); }
+@container (width < 500px) {
+  .dyn-zoom { display: flex; align-items: center; margin-bottom: 10px; }
+  .dyn-wide svg { min-width: 590px; }
+  .dyn-timeline .dyn-slide { order: 1; flex-basis: 100%; }
+  .dyn-menu select { font-size: 16px; }
+  .dyn-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) { .dyn-card { padding: 10px; } }
+@media print {
+  .dyn-card { padding: 0; border: 0; background: #fff; }
+  .dyn-canvas { overflow: visible; border: 0; }
+  .dyn-canvas svg { min-width: 0; max-height: 120mm; break-inside: avoid; }
+  .dyn-details { break-inside: avoid; }
+  #result:has(.dyn-print input:not(:checked)) > .sheet { display: none; }
+}

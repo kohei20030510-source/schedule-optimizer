@@ -184,6 +184,12 @@
       if (!same(a, b)) rows.push([label, a ?? "―", b ?? "―"]);
     };
     for (const f of tool.fields) {
+      if (f.raster) {
+        const description = raw => raw ? raw.split(":", 2).join(" × ") + " px" : "見本";
+        const a = saved.values[f.key], b = current.values[f.key];
+        if (a !== b) rows.push([f.label, description(a), description(b) + "（画像変更）"]);
+        continue;
+      }
       const display = value => f.options?.find(([id]) => id === value)?.[1] ?? value;
       add(f.label, display(saved.values[f.key]), display(current.values[f.key]));
     }
