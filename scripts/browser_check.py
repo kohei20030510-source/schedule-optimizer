@@ -1,4 +1,4 @@
-"""全83本の動作例をChromiumで確認し、主要3本の保存データと印刷内容も検査する。"""
+"""全100本の動作例をChromiumで確認し、専用4本の保存データと印刷内容も検査する。"""
 
 import argparse
 import json
@@ -62,7 +62,7 @@ def check(page, folder):
         page.locator(f'#featured a[href="#{name}"]').click()
         page.locator(f"#studio.{name}").wait_for()
 
-    expect(page.locator("#featured .card")).to_have_count(3)
+    expect(page.locator("#featured .card")).to_have_count(4)
     open_tool("meetings")
     original = download("保存")
     assert download("カレンダー用ICS").count("BEGIN:VEVENT") == 9
@@ -221,7 +221,7 @@ def check_new_tools(page, folder):
     """追加分の直リンク・絞り込み、図の保存、原稿の改ページを実際の画面で確かめる。"""
     page.goto(page.url.split("#")[0] + "#new")
     expect(page.locator(".card")).to_have_count(32)
-    expect(page.locator(".new-tag")).to_have_count(32)
+    expect(page.locator("#archive-info")).to_be_visible()
     page.locator("#query").fill("放物線")
     expect(page.locator(".card")).to_have_count(1)
     page.locator('#cards a[href="#function-plot"]').click()
@@ -232,11 +232,11 @@ def check_new_tools(page, folder):
     assert svg.startswith('<svg xmlns="http://www.w3.org/2000/svg"') and svg.count("<polyline") == 2
     assert "NaN" not in svg and "Infinity" not in svg
     page.locator("#back").click()
-    expect(page.locator('[data-group="new"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#archive-info")).to_be_visible()
     page.locator("#clear-search").click()
-    for group in ("office", "college", "engineering", "teaching"):
+    for group, count in [("office", 13), ("college", 13), ("engineering", 14), ("teaching", 9)]:
         page.locator(f'[data-group="{group}"]').click()
-        expect(page.locator(".card")).to_have_count(8)
+        expect(page.locator(".card")).to_have_count(count)
     page.locator('#cards a[href="#writing-grid"]').click()
     page.locator("#field-body").fill("あ\n" * 20)
     page.locator("#run").click()
@@ -251,12 +251,96 @@ def check_new_tools(page, folder):
     page.locator("#sample").click()
     page.locator("#back").click()
     page.locator('[data-group="all"]').click()
-    expect(page.locator(".card")).to_have_count(83)
+    expect(page.locator(".card")).to_have_count(100)
+
+
+def check_note_pdf(page, folder):
+    """公開版と同じオフライン条件で、画像読込、並べ替え、復元とPDF出力を確認する。"""
+    page.goto(page.url.split("#")[0] + "#latest")
+    expect(page.locator(".card")).to_have_count(17)
+    expect(page.locator(".new-tag")).to_have_count(17)
+    page.locator('a[href="#course-combinations"]').click()
+    weekly = page.locator(".weekly-plan")
+    weekly.locator("select").select_option("1")
+    expect(weekly.locator("h4")).to_contain_text("2位")
+    with page.expect_download() as sheet:
+        weekly.locator("button").click()
+    second = sheet.value.path().read_text(encoding="utf-8-sig")
+    assert "文章表現" in second and "材料実験" not in second
+    weekly.locator("select").select_option("0")
+    page.locator("#back").click()
+    page.locator('a[href="#plane-truss"]').click()
+    expect(page.locator(".line-figure circle")).to_have_count(6)
+    with page.expect_download() as diagram:
+        page.locator(".line-figure button").click()
+    drawing = diagram.value.path().read_text()
+    assert "変形後" in drawing and "NaN" not in drawing and "-10 kN" in drawing
+    page.locator("#back").click()
+    page.locator('a[href="#note-pdf"]').click()
+    studio = page.locator("#studio.note-pdf")
+    expect(studio.locator(".note-sheet canvas")).to_be_visible()
+
+    def click(label):
+        studio.get_by_role("button", name=label, exact=True).click()
+
+    def download(label):
+        with page.expect_download(timeout=30000) as item:
+            click(label)
+        return item.value.path().read_bytes()
+
+    def check_pdf(count):
+        expect(studio.locator(".note-viewer")).to_have_attribute("aria-busy", "false")
+        data = download("PDFを作成")
+        assert data.startswith(b"%PDF-1.4") and data.count(b"/Type /Page ") == count
+        path = folder / "notes.pdf"
+        path.write_bytes(data)
+        assert subprocess.check_output(["pdftotext", str(path), "-"]).count(b"\f") == count
+        assert b"test-input" not in data and b"Exif\x00\x00" not in data
+        return data
+
+    check_pdf(1)
+    click("1枚目を編集")
+    click("右回転")
+    click("後へ移動")
+    studio.locator(".note-options select").nth(1).select_option("1")
+    studio.locator(".note-edit input[type=checkbox]").check()
+    studio.locator(".note-crop input").first.press("ArrowRight")
+    saved = download("作業を保存")
+    photo = json.loads(saved)["data"]["photos"][1]
+    assert photo["angle"] == 90 and photo["mono"] and photo["crop"] == [1, 0, 0, 0]
+    pdf = check_pdf(2)
+    click("新規")
+    expect(studio.locator(".note-action")).to_be_disabled()
+    with page.expect_file_chooser() as picker:
+        click("作業を読込")
+    picker.value.set_files({"name": "notes.json", "mimeType": "application/json", "buffer": saved})
+    expect(studio.locator(".note-action")).to_be_enabled()
+    assert download("作業を保存") == saved
+    assert check_pdf(2) == pdf
+
+    click("新規")
+    raw = studio.locator(".note-drop").screenshot()
+    picker = studio.locator("input[type=file]")
+    good = {"name": "test-input.png", "mimeType": "image/png", "buffer": raw}
+    bad = {"name": "bad.jpg", "mimeType": "image/jpeg", "buffer": b"not a photo"}
+    picker.set_input_files([good, bad])
+    expect(studio.locator(".warning")).to_be_visible()
+    expect(studio.locator(".note-thumb")).to_have_count(0)
+    picker.set_input_files([good, good])
+    expect(studio.locator(".note-thumb")).to_have_count(2)
+    studio.locator(".note-options select").first.select_option("landscape")
+    click("この写真を削除")
+    expect(studio.locator(".note-thumb")).to_have_count(1)
+    assert b"/MediaBox [0 0 841.89 595.28]" in check_pdf(1)
+    page.locator("#back").click()
+    expect(page.locator(".card")).to_have_count(17)
+    page.locator('[data-group="all"]').click()
+    expect(page.locator(".card")).to_have_count(100)
 
 
 def check_examples(page):
     links = page.locator("#cards .card a")
-    expect(links).to_have_count(80)
+    expect(links).to_have_count(96)
     for tool_id in links.evaluate_all("links => links.map(link => link.hash)"):
         page.locator(f'#cards a[href="{tool_id}"]').click()
         expect(page.locator("#result")).to_be_visible()
@@ -330,11 +414,12 @@ def exercise(browser, folder, url, file):
         if file.startswith("dist/"):
             context.set_offline(True)
         check_new_tools(page, folder)
+        check_note_pdf(page, folder)
         check_examples(page)
         check_import_and_review(page)
         check(page, folder)
         assert not errors, errors
-        print(f"{file} の全83本を確認しました。")
+        print(f"{file} の全100本を確認しました。")
 
 
 def main():

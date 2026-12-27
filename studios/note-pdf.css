@@ -1,0 +1,71 @@
+.note-pdf .note-bar { margin-bottom: 16px; }
+.note-quick { display: none; }
+.note-count { color: var(--green); font-size: 15px; font-weight: 600; margin-right: auto; }
+.note-pdf .btn { padding: 9px 13px; }
+.note-pdf .note-action { background: var(--green); color: white; border-color: var(--green); }
+.note-action:hover { background: #124f43; }
+.note-status { margin-bottom: 14px; font-size: 14px; color: var(--green); }
+.note-status:empty { display: none; }
+.note-grid { display: grid; grid-template-columns: minmax(390px, 39fr) minmax(0, 61fr); gap: 22px; align-items: start; }
+.note-grid h2 { margin: 0 0 12px; }
+.note-grid .note-output h2 { margin-bottom: 0; }
+.note-grid .note-settings { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 15px; }
+.note-drop {
+  background: #f3faf6; color: var(--green); width: 100%; font-weight: 650; border-radius: 12px;
+  border: 1.5px dashed #81b4a0; padding: 16px 8px; font-size: 16px; line-height: 1.6;
+}
+.note-drop span { display: block; font-size: 12px; color: var(--secondary); font-weight: 400; }
+.note-drop svg { display: inline-block; margin-right: 8px; vertical-align: -.24em; }
+.note-drop:hover, .note-drop.dragging { background: #def2e8; }
+.note-strip { display: flex; gap: 9px; overflow-x: auto; padding: 8px 2px; position: relative; margin: 6px 0; }
+.note-thumb { width: 84px; height: 66px; flex-shrink: 0; border: 2px solid #dce4e0; background: #f9f9f6; padding: 3px; border-radius: 9px; position: relative; }
+.note-thumb[aria-pressed=true] { border-color: var(--green); background: #e6f4ed; }
+.note-thumb img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
+.note-thumb img.rot-90 { transform: rotate(90deg) scale(.74); }
+.note-thumb img.rot-270 { transform: rotate(-90deg) scale(.74); }
+.note-thumb img.rot-180 { transform: rotate(180deg); }
+.note-thumb span { position: absolute; bottom: 4px; left: 4px; background: #254d43; color: #fff; padding: 0 6px; border-radius: 4px; font-size: 12px; }
+.note-pdf .note-remove { color: #963d29; }
+.note-edit .toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.note-edit .btn { font-size: 13px; padding-inline: 1px; }
+.note-crop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 10px 0; }
+.note-crop label { display: flex; gap: 7px; align-items: center; }
+.note-crop span { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 3em; }
+.studio .note-crop input[type=range] { flex: 1; padding: 0; accent-color: var(--green); cursor: pointer; margin: 5px 0; }
+.note-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.note-field { line-height: 1.5; display: block; margin: 12px 0; font-weight: 550; }
+.note-field :is(input,select) { margin-top: 4px; font-weight: 400; }
+.note-toggle { display: inline-flex; align-items: center; gap: 8px; }
+.note-toggle input { margin: 0; width: 16px; height: 16px; }
+.note-viewer { margin-top: 12px; background: #edf1ef; border-radius: 12px; padding: 16px; }
+.note-sheet { display: block; margin: 0 auto; max-width: 100%; box-shadow: 0 3px 10px rgba(26, 60, 49, .14); cursor: zoom-in; }
+.note-sheet canvas { display: block; max-width: 100%; width: auto; max-height: min(74vh, 720px); height: auto; object-fit: contain; }
+.note-paging { font-size: 14px; color: var(--secondary); }
+.note-paging button { font-size: 13px; }
+.note-zoom { width: min(96vw, 1380px); padding: 14px; }
+.note-zoom canvas { display: block; width: 100%; margin-top: 8px; }
+.note-zoom button { position: sticky; top: 0; margin-left: auto; }
+@media (max-width: 900px) {
+  .note-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .note-grid .note-output { grid-row: 1; }
+  .note-sheet canvas { max-height: 48vh; }
+  .note-thumb { width: 72px; height: 58px; }
+  .note-pdf .toolbar { gap: 6px; }
+  .note-pdf .note-bar { justify-content: space-between; }
+  .note-count { flex-basis: 100%; }
+  .note-quick { display: flex; }
+  .note-pdf .note-paging { gap: 8px; }
+  .note-pdf .note-paging button { font-size: 12px; }
+}
+@media (max-width: 540px) {
+  .note-pdf .note-bar .btn { padding: 8px; font-size: 13px; }
+  .note-pdf .note-quick, .note-pdf .note-action { flex: 1 0 45%; }
+  .note-options { grid-template-columns: 1fr 1fr; }
+  .note-options .note-field:last-child { margin-top: 0; grid-column: 1/-1; }
+  .note-viewer { padding: 10px; }
+  .note-crop { column-gap: 10px; }
+  .note-edit .btn { font-size: 12px; }
+  .note-pdf .note-output .row { flex-wrap: wrap; gap: 4px; }
+  .note-pdf .note-bar .bare { font-size: 13px; }
+  .note-edit .row { flex-wrap: wrap; }
+}

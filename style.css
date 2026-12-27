@@ -100,13 +100,15 @@ kbd { color: #707d77; border: 1px solid var(--border); border-radius: 5px; paddi
   color: var(--secondary); font-size: 14px; letter-spacing: .02em;
   padding: 13px 3px 15px; position: relative;
 }
-.filter[data-group=new] { color: #a34814; }
+.filter[data-group=latest] { color: #a34814; }
 .new-tag { background: #fff1e4; color: #94410c; font-size: 11px; padding: 1px 6px; border-radius: 4px; }
 .filter svg { width: 19px; height: 19px; }
 .filter[aria-pressed=true], .filter:hover { color: var(--green); }
 .filter[aria-pressed=true]::after {
   content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 3px; background: var(--green); border-radius: 4px;
 }
+#archive-info { margin: -10px 0 20px; color: var(--secondary); }
+#archive-info .back { margin: 0; color: var(--green); }
 #search-info { margin: -5px 0 16px; }
 #match-count { font-size: 15px; overflow-wrap: anywhere; }
 #clear-search { flex-shrink: 0; }

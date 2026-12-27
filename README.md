@@ -1,10 +1,34 @@
 # まなびの道具箱
 
-[新着32本を開く](https://kohei20030510-source.github.io/schedule-optimizer/#new) ・ [ブラウザで全83本を使う](https://kohei20030510-source.github.io/schedule-optimizer/)
+[新着17本を開く](https://kohei20030510-source.github.io/schedule-optimizer/#latest) ・ [ブラウザで全100本を使う](https://kohei20030510-source.github.io/schedule-optimizer/)
 
-授業や自習で使える83本のツールをGitHub Pagesで公開しています。スマートフォンやパソコンのブラウザから、ダウンロードやログインなしで使えます。
+授業や自習で使える100本のツールをGitHub Pagesで公開しています。スマートフォンやパソコンのブラウザから、ダウンロードやログインなしで使えます。
 
-[面談管理](https://kohei20030510-source.github.io/schedule-optimizer/#meetings) ・ [テスト分析レポート](https://kohei20030510-source.github.io/schedule-optimizer/#analysis) ・ [数学テスト編集室](https://kohei20030510-source.github.io/schedule-optimizer/#paper)
+[面談管理](https://kohei20030510-source.github.io/schedule-optimizer/#meetings) ・ [テスト分析レポート](https://kohei20030510-source.github.io/schedule-optimizer/#analysis) ・ [数学テスト編集室](https://kohei20030510-source.github.io/schedule-optimizer/#paper) ・ [板書・ノートのPDF化](https://kohei20030510-source.github.io/schedule-optimizer/#note-pdf)
+
+## 新着17本の直リンク
+
+[塾の事務5本の使い方](docs/desk.md) ・ [履修と研究5本の使い方](docs/seminar.md) ・ [工学実験6本の使い方](docs/lab.md) ・ [写真のPDF化の手順](docs/note-pdf.md)
+
+| 分野 | ツール | できること |
+| --- | --- | --- |
+| 授業づくり | [板書・ノートのPDF化](https://kohei20030510-source.github.io/schedule-optimizer/#note-pdf) | 写真の切り抜きや回転、並べ替えをしてA4の資料を作ります。 |
+| 塾の事務 | [契約授業の残コマ管理](https://kohei20030510-source.github.io/schedule-optimizer/#lesson-balance) | 授業を有効期限の早い契約から充当し、生徒ごとの残コマや不足を確認します。 |
+| 履修・研究 | [履修候補の組み合わせ探索](https://kohei20030510-source.github.io/schedule-optimizer/#course-combinations) | 必須授業と校地間の移動を守り、通学日や空きコマの少ない時間割を探します。 |
+| 工学実験 | [センサ校正表と一括換算](https://kohei20030510-source.github.io/schedule-optimizer/#sensor-calibration) | 校正点を直線で結び、測定値の一括換算や逆算、範囲外の点の確認ができます。 |
+| 塾の事務 | [進級と新旧名簿の照合](https://kohei20030510-source.github.io/schedule-optimizer/#roster-update) | 進級後の名簿案を作り、転入・退塾候補やクラス異動、予定外の学年を照合します。 |
+| 履修・研究 | [図表番号と本文参照の点検](https://kohei20030510-source.github.io/schedule-optimizer/#figure-references) | 図表の挿入や入れ替え後に参照漏れを探し、本文の番号を一括で直した案を示します。 |
+| 工学実験 | [時系列の数値積分と微分](https://kohei20030510-source.github.io/schedule-optimizer/#time-calculus) | 不等間隔の記録から区間の積分、変化率、実効値を求めて推移を描きます。 |
+| 塾の事務 | [生徒と担当講師の割り当て](https://kohei20030510-source.github.io/schedule-optimizer/#tutor-match) | 担当できる学年と科目、人数上限を守り、継続希望も考慮して担当講師を決めます。 |
+| 履修・研究 | [レポート・作文の新旧比較](https://kohei20030510-source.github.io/schedule-optimizer/#draft-diff) | 旧稿と新稿を文や行ごとに対応させ、追加・削除・変更した箇所を絞り込みます。 |
+| 工学実験 | [波形の周波数スペクトル](https://kohei20030510-source.github.io/schedule-optimizer/#wave-spectrum) | 等間隔の測定波形を周波数に分け、主なピークの片振幅と位相を調べます。 |
+| 塾の事務 | [開校・閉校の点検管理](https://kohei20030510-source.github.io/schedule-optimizer/#opening-checks) | 曜日と点検頻度、担当変更から点検表を作り、完了記録と照合して漏れを探します。 |
+| 履修・研究 | [文献レビューの比較表](https://kohei20030510-source.github.io/schedule-optimizer/#literature-review) | 研究の問いや方法を並べ、テーマごとに根拠と限界、次に読む文献を探せます。 |
+| 工学実験 | [平面トラスの変位と部材力](https://kohei20030510-source.github.io/schedule-optimizer/#plane-truss) | 節点の拘束と荷重、各部材の軸剛性から変形、引張・圧縮、支点反力を調べます。 |
+| 塾の事務 | [小口現金の出納と実査](https://kohei20030510-source.github.io/schedule-optimizer/#petty-cash) | 入出金から求めた帳簿残高と金種別の実査額を照合し、差額や証憑の漏れを探します。 |
+| 履修・研究 | [段階評価の集計と尺度の点検](https://kohei20030510-source.github.io/schedule-optimizer/#likert) | 授業評価の逆転項目と無回答を扱い、設問別の分布や尺度の内的一貫性を調べます。 |
+| 工学実験 | [歯車列の歯数候補探索](https://kohei20030510-source.github.io/schedule-optimizer/#gear-search) | 使える歯数と軸間距離から、目標比に近い歯車の組を1段・複合2段で探します。 |
+| 工学実験 | [引張試験の応力とひずみ](https://kohei20030510-source.github.io/schedule-optimizer/#tensile-test) | 伸びと荷重から公称応力ひずみ曲線を描き、ヤング率、耐力、引張強さを求めます。 |
 
 ## 使い始める
 
@@ -18,7 +42,7 @@
 
 ![まなびの道具箱の検索欄とツール一覧](docs/catalog.png)
 
-## 分野別の80本を使う
+## 分野別の96本を使う
 
 | 分野と使い方 | できることの例 |
 | --- | --- |
@@ -30,6 +54,8 @@
 | [授業づくり](docs/teaching.md) | 授業の進行、宿題の直し、ペア交代、作文の評価、講師間の引き継ぎ、教材の作成、入試の配点換算 |
 | [履修・研究](docs/college.md) | 卒業単位や履修順の確認、引用漏れの点検、研究発表の練習、立替精算、アンケート集計 |
 | [工学演習](docs/engineering.md) | 梁の断面力図、回路や振動の応答、圧力損失、多層壁の温度、寸法公差と測定不確かさの計算 |
+
+今回追加した分野別ツールは、[塾の事務](docs/desk.md)、[履修・研究](docs/seminar.md)、[工学演習](docs/lab.md)の各ガイドで紹介しています。
 
 ### 前の案を残して条件を比べる
 
@@ -50,7 +76,13 @@
 - 8行以上の結果表では絞り込みができます。表のCSVとコピー・印刷には表示中の行が反映されます。他の表、集計値、グラフの対象は変わりません。個人に渡す場合は必要な表だけを書き出し、配布前に確認してください。
 - ［予定をICS保存］は、日付が確定した予定をカレンダー用ファイルに出力します。時刻指定の予定は日本時間、時刻を指定しない予定は終日です。作成後の変更はカレンダーと同期されません。再度取り込む際は重複に注意してください。
 
-## 面談・分析・テスト作成の専用ツール
+## 専用の編集画面を備えた4本
+
+### 板書・ノートのPDF化
+
+JPEG・PNGの写真を20枚まで並べてA4のPDFにまとめます。［作業を保存］で書き出したJSONには切り抜き前の写真も含まれます。配布前にPDFの仕上がりを確認してください。
+
+[写真の読み込み、回転、切り抜き、PDF出力の手順](docs/note-pdf.md)
 
 ### 面談管理
 
@@ -109,7 +141,7 @@ S02,A,B,C
 
 [数学テスト編集室の画面を見る](docs/paper.png)
 
-## 新着32本の直リンク
+## [前回追加した32本の一覧](https://kohei20030510-source.github.io/schedule-optimizer/#new)
 
 | 塾の事務 | 授業づくり | 履修・研究 | 工学演習 |
 | --- | --- | --- | --- |
@@ -154,7 +186,7 @@ S02,A,B,C
 
 プログラムと入力例の作成に生成AIを使用しています。収録している問題と入力例は動作確認や練習に使えるように作成しました。授業や採点で使う場合は、問題文・解答・配点の確認をお願いします。
 
-`tools/` に分野別の計算処理、`workshops/` に80本の詳細設定・記録・比較・練習機能、`studios/` に専用3本の画面と処理、`tests/` にテストがあります。Node.js 24 を用意し、`index.html` があるフォルダで次のコマンドを実行します。追加パッケージは不要です。
+`tools/` に分野別の計算処理、`workshops/` に96本の詳細設定・記録・比較・練習機能、`studios/` に専用4本の画面と処理、`tests/` にテストがあります。Node.js 24 を用意し、`index.html` があるフォルダで次のコマンドを実行します。追加パッケージは不要です。
 
 ```sh
 node scripts/build.js
@@ -177,4 +209,4 @@ python -m playwright install chromium
 python scripts/browser_check.py
 ```
 
-既存のChromiumを使う場合は、2行目を省き、3行目に `--chromium` と実行ファイルのパスを追加できます。テスト中は端末内で確認用サーバーが動きます。通常版と単体版の全83本で、入力例と作業の保存・再読込を試します。分野別の80本では案の比較や操作の取消、専用ツールでは個人別出力や印刷結果も確認します。
+既存のChromiumを使う場合は、2行目を省き、3行目に `--chromium` と実行ファイルのパスを追加できます。テスト中は端末内で確認用サーバーが動きます。通常版と単体版の全100本で、入力例と作業の保存・再読込を試します。分野別の96本では案の比較や操作の取消、専用ツールでは個人別出力や印刷結果、写真の並べ替えとPDFの再生成も確認します。

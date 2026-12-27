@@ -19,11 +19,16 @@ for (const group of extra) {
   assert.equal(tools.length, 8);
   all.push(...tools.map(tool => p.integrated(tool, group)));
 }
-test("全83本の直リンクに重複がなく、各ツールに別々の保存先がある", () => {
-  const ids = ["meetings", "analysis", "paper", ...all.map(t => t.id)];
-  assert.equal(ids.length, 83);
+for (const [file, group, count] of [["desk", "office", 5], ["seminar", "college", 5], ["lab", "engineering", 6]]) {
+  const tools = require("../tools/" + file + ".js");
+  assert.equal(tools.length, count);
+  all.push(...tools.map(tool => p.integrated(tool, group)));
+}
+test("全100本の直リンクに重複がなく、各ツールに別々の保存先がある", () => {
+  const ids = ["meetings", "analysis", "paper", "note-pdf", ...all.map(t => t.id)];
+  assert.equal(ids.length, 100);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.every(id => /^[a-z-]+$/.test(id) && !["new", "saved", "home"].includes(id)));
+  assert.ok(ids.every(id => /^[a-z-]+$/.test(id) && !["new", "latest", "saved", "home"].includes(id)));
 });
 const find = id => all.find(t => t.id === id);
 const sample = tool => p.frame(tool.example, "検証用 A", 371908);

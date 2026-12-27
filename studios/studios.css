@@ -1,5 +1,5 @@
 #featured:not(:empty) {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 19px;
   margin: 0 0 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
 }
 #featured .card { background: linear-gradient(125deg, #fff 40%, var(--tint)); border-color: color-mix(in srgb, var(--accent) 25%, #fff); }
@@ -25,6 +25,9 @@
 .plot { margin: 0; text-align: center; break-inside: avoid; }
 .scatter { width: 100%; height: auto; stroke-width: 1; }
 .scatter text { fill: var(--secondary); stroke: none; font-size: 13px; }
+@media (max-width: 1120px) {
+  #featured:not(:empty) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 860px) {
   #featured:not(:empty) { gap: 12px; }
   #featured .card h2 { font-size: 16px; }
@@ -34,6 +37,7 @@
   #featured:not(:empty) { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: 16px; margin-bottom: 16px; }
   #featured .card a { padding: 13px 45px 13px 69px; }
   #featured .category { font-size: 0; }
+  #featured .new-tag { display: none; }
   #featured .tile { position: absolute; top: 16px; left: 15px; }
   #featured .card h2 { margin: 0 0 3px; }
   #featured .mark { top: 6px; right: 6px; }

@@ -1,0 +1,21 @@
+.weekly-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.weekly-controls select {
+  background: white; border: 1px solid #cbd6d0; border-radius: 9px; font-size: 16px;
+  min-width: 0; max-width: 100%; padding: 8px;
+}
+.weekly-controls .btn { font-size: 13px; padding: 9px 12px; }
+.weekly-plan table { table-layout: fixed; min-width: 46rem; }
+.weekly-plan :is(td, th) {
+  text-align: center; vertical-align: middle; white-space: pre-line; overflow-wrap: anywhere;
+  line-height: 1.5; font-size: 13px; padding: 9px 4px; border: 1px solid var(--border);
+}
+.weekly-plan th:first-child { width: 7.2rem; position: sticky; left: 0; background: #f2f5f1; }
+.weekly-plan td:not(:empty) { color: var(--accent); background: var(--tint); font-weight: 600; }
+@media print {
+  .weekly-plan { max-width: 100%; break-inside: avoid; }
+  .weekly-plan table { min-width: 0; width: 100%; margin-top: 3mm; }
+  .weekly-plan th:first-child { position: static; width: 26mm; }
+  .weekly-plan :is(td, th), .weekly-plan td:not(:empty) {
+    min-width: 0; padding: 3pt 1pt; font-size: 8pt; color: #111; background: white; border-color: #888;
+  }
+}
