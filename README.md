@@ -1,16 +1,20 @@
 # まなびの道具箱
 
-塾の面談調整、テストの採点・分析、数学の問題作成を中心に、授業や自習で使える51本のツールをまとめました。全51本が作業の保存と再読込に対応し、分野別の48本は条件を変えた案の比較もできます。ZIPを展開すれば、オフラインでもブラウザから使えます。
+[ブラウザで全51本を使う](https://kohei20030510-source.github.io/schedule-optimizer/)
+
+授業や自習で使える51本のツールをGitHub Pagesで公開しています。スマートフォンやパソコンのブラウザから、ダウンロードやログインなしで使えます。
+
+[面談管理](https://kohei20030510-source.github.io/schedule-optimizer/#meetings) ・ [テスト分析レポート](https://kohei20030510-source.github.io/schedule-optimizer/#analysis) ・ [数学テスト編集室](https://kohei20030510-source.github.io/schedule-optimizer/#paper)
 
 ## 使い始める
 
-[単体版のHTMLをダウンロード](https://github.com/kohei20030510-source/schedule-optimizer/raw/refs/heads/manabi-tools/dist/manabi-tools.html) して、ブラウザで開くと51本すべて使えます。GitHubのファイル画面が開いた場合は［Download raw file］で保存してください。
+一覧からツールを選び、架空の入力例を自分の内容に置き換えます。パソコンでは一覧で `/` キーを押すと検索欄に移れます。よく使うツールはカード右上のしおりで登録できます。
 
-ソースコードや動作テストも手元に置きたい場合は、次の手順で一式を取得できます。
+入力内容はブラウザ内で処理します。作業を続けたいときは、再読み込みやタブを閉じる前に各ツールでファイルに保存してください。URLを共有しても、開いたツールの入力内容や採点記録は相手に渡りません。
 
-1. [schedule-optimizer の manabi-tools ブランチ](https://github.com/kohei20030510-source/schedule-optimizer/tree/manabi-tools) を開き、［Code］から［Download ZIP］を選びます。
-2. ZIPを展開し、フォルダの中にある `index.html` をブラウザで開きます。ファイルやフォルダの配置は変えずに使ってください。
-3. ツールを選び、架空の入力例を自分の内容に置き換えます。パソコンでは一覧で `/` キーを押すと検索欄に移れます。よく使うツールはカード右上のしおりで登録できます。
+## オフラインで使う場合
+
+[単体版のHTMLをダウンロード](https://github.com/kohei20030510-source/schedule-optimizer/raw/refs/heads/manabi-tools/dist/manabi-tools.html) して、保存したファイルをブラウザで開きます。ソースコードや動作テストも必要な場合は、[manabi-tools ブランチ](https://github.com/kohei20030510-source/schedule-optimizer/tree/manabi-tools) で［Code］から［Download ZIP］を選び、展開したフォルダの `index.html` を開きます。
 
 ![まなびの道具箱の検索欄とツール一覧](docs/catalog.png)
 
@@ -139,6 +143,10 @@ node --test
 ```
 
 1つ目のコマンドで画像・CSS・JavaScriptを埋め込んだ単体版 `dist/manabi-tools.html` を生成します。2つ目ではソースと単体版の一致、入力チェック、保存と復元、面談の割り当て、採点、数学の解答などを検証します。コードの変更後は単体版を再生成し、通常版と単体版で上の入力例、保存と読込、印刷プレビューを確認してください。
+
+### 公開版を更新する場合
+
+GitHub Pagesは `gh-pages` ブランチのルートを配信します。更新時は `manabi-tools` ブランチでテストした `dist/manabi-tools.html` を、`gh-pages` の `index.html` として配置し、`.nojekyll` を残します。ソースの更新だけでは公開版は変わりません。
 
 ### 任意のブラウザテスト
 
