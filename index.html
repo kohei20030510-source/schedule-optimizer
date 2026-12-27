@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>まなびの道具箱 | 授業と自習の便利ツール</title>
-  <meta name="description" content="塾の面談調整、英語と数学の問題作成、大学の実験やレポートに使える100の無料ツール。入力内容の処理はブラウザ内で完結します。">
+  <meta name="description" content="塾の面談調整、英語と数学の問題作成、大学の実験やレポートに使える150の無料ツール。入力内容の処理はブラウザ内で完結します。">
   <link rel="icon" href="assets/logo.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="studios/studios.css">
@@ -34,7 +34,7 @@
       <section class="hero">
         <div class="intro">
           <h1>授業と自習の<span>便利ツール</span></h1>
-          <p>面談の調整から問題作成、実験データの整理まで。<br class="mobile">作業を保存して再開できる全100種。</p>
+          <p>授業の準備から実験データの分析まで。<br class="mobile">作業を保存して再開できる全150本。</p>
           <label class="finder">
             <span data-icon="search"></span>
             <input type="search" id="query" aria-label="ツールを検索" placeholder="ツールを検索（例：面談、確率、英単語）" autocomplete="off" spellcheck="false" maxlength="100">
@@ -48,9 +48,10 @@
         <h1>お気に入り</h1>
       </div>
       <nav id="filters" aria-label="分野で絞り込む"></nav>
+      <nav id="new-groups" aria-label="新着50本を分野で絞り込む" hidden></nav>
       <div class="row" id="archive-info" hidden>
-        <span>前回追加の32本</span>
-        <a href="#latest" class="back">新着17本を見る<span data-icon="arrow"></span></a>
+        <span id="release-title">以前の追加分</span>
+        <a href="#plus" class="back">新着50本を見る<span data-icon="arrow"></span></a>
       </div>
       <div class="row" id="search-info" hidden>
         <span role="status" id="match-count"></span>
@@ -126,14 +127,14 @@
       <button class="bare close" aria-label="閉じる" type="button"><span data-icon="x"></span></button>
     </div>
     <h3>1　使いたいツールを探す</h3>
-    <p>「新着17本」で今回追加した道具をまとめて表示できます。分野を選ぶか、検索欄にキーワードを入力します。カードの右上にあるしおりを押すと、お気に入りに登録できます。</p>
+    <p>「新着50本」で今回追加した道具をまとめて表示できます。分野を選ぶか、検索欄にキーワードを入力します。カードの右上にあるしおりを押すと、お気に入りに登録できます。</p>
     <h3>2　入力例を自分の内容に置き換える</h3>
-    <p>各ツールは架空の例を表示します。入力を変更したら、入力欄の下にあるボタンを押してください。全ツールで同じタブ内の作業を保持します。再読み込みや終了の前に保存してください。分野別の96本は「案を残す」で比較用の結果を8件まで記録できます。「作業を保存」で案を含めて書き出し、次回は「読込」で再開できます。</p>
+    <p>各ツールは架空の例を表示します。入力を変更したら、入力欄の下にあるボタンを押してください。全ツールで同じタブ内の作業を保持します。再読み込みや終了の前に保存してください。分野別の146本は「案を残す」で比較用の結果を8件まで記録できます。「作業を保存」で案を含めて書き出し、次回は「読込」で再開できます。</p>
     <h3>3　結果を利用する</h3>
     <p>「新規」は現在のツールの入力・案・履歴をまとめて消去します。「クリア」は案と履歴を残して入力欄を空にします。教材や測定値を入力するときは、複数行の欄にUTF-8のファイルをそのまま読み込めます。</p>
     <p>結果はコピーや印刷ができます。表はCSVで保存できます。解答を開くと解答もコピー・印刷に含まれ、印刷時は別のページから始まります。</p>
     <h3>データの扱い</h3>
-    <p>ブラウザに自動保存するのはお気に入りのツールIDだけです。手動で書き出すファイルには入力内容が含まれます。写真の作業ファイルには切り抜く前の画像も残ります。ブラウザの設定によっては保存できません。氏名の代わりに記号を使い、出力したファイルやクリップボードの扱いにご注意ください。</p>
+    <p>ブラウザに自動保存するのはお気に入りのツールIDだけです。手動で書き出すファイルには入力内容が含まれます。講義の音声ファイルは保存対象外です。写真の作業ファイルには切り抜く前の画像も残ります。ブラウザの設定によっては保存できません。氏名の代わりに記号を使い、出力したファイルやクリップボードの扱いにご注意ください。</p>
     <div class="row guide-controls">
       <button type="button" class="bare" id="discard">このタブの作業内容を消去</button>
       <button type="button" class="btn close">閉じる</button>
@@ -153,6 +154,12 @@
   <script src="tools/desk.js"></script>
   <script src="tools/seminar.js"></script>
   <script src="tools/lab.js"></script>
+  <script src="tools/school.js"></script>
+  <script src="tools/lessons.js"></script>
+  <script src="tools/undergrad.js"></script>
+  <script src="tools/research.js"></script>
+  <script src="tools/design.js"></script>
+  <script src="workshops/recording.js"></script>
   <script src="workshops/visuals.js"></script>
   <script src="workshops/timetable.js"></script>
   <script src="export.js"></script>

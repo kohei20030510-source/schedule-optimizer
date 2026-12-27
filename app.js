@@ -2,7 +2,7 @@
   "use strict";
   const { icon, csv, plainText } = window.manabi;
   const categories = {
-    all: "すべて", latest: "新着17本", classroom: "塾の運営", office: "塾の事務", teaching: "授業づくり",
+    all: "すべて", plus: "新着50本", classroom: "塾の運営", office: "塾の事務", teaching: "授業づくり",
     study: "英語・教材", math: "数学演習", campus: "大学・工学", college: "履修・研究", engineering: "工学演習",
   };
   const { classroom, operations, study, materials, math, campus } = window.manabi;
@@ -12,6 +12,17 @@
   function integratedGroup(source, group, release) {
     return window.manabi[source].map(tool => window.manabi.project.integrated({ ...tool, release }, group));
   }
+  const additions = [
+    ["school", "office", "塾の現場"],
+    ["lessons", "teaching", "教科指導"],
+    ["undergrad", "college", "学生生活"],
+    ["research", "college", "調査・分析"],
+    ["design", "engineering", "工学・設計"],
+  ].map(([file, group, label]) => ({
+    key: "plus-" + file, label, items: integratedGroup(file, group, "plus-" + file),
+  }));
+  const newGroups = new Set(["plus", ...additions.map(group => group.key)]);
+  const archive = new Map([["latest", "前回追加の17本"], ["new", "以前に追加した32本"]]);
   const previous = ["office", "teaching", "college", "engineering"].map(key => integratedGroup(key, key, "new"));
   const latest = [
     integratedGroup("desk", "office", "latest"),
@@ -33,13 +44,13 @@
   const drafts = new Map();
   const tools = [...featured];
   // 既存の並びを保ち、新着は分野ごとに交互に並べる。
-  for (const groups of [latest, collections]) {
+  for (const groups of [additions.map(group => group.items), latest, collections]) {
     const length = Math.max(...groups.map(group => group.length));
     for (let i = 0; i < length; i++) {
       for (const group of groups) if (group[i]) tools.push(group[i]);
     }
   }
-  const isRelease = group => group === "latest" || group === "new";
+  const isRelease = group => newGroups.has(group) || archive.has(group);
   const byId = new Map(tools.map(tool => [tool.id, tool]));
   const $ = id => document.getElementById(id);
   const brand = "まなびの道具箱";
@@ -118,7 +129,7 @@
     link.href = "#" + tool.id;
     const top = element("div", "category", categories[tool.group]);
     top.prepend(badge(tool));
-    if (tool.release === "latest") top.append(element("span", "new-tag", "新着"));
+    if (newGroups.has(tool.release)) top.append(element("span", "new-tag", "新着"));
     const title = element("h2", "", tool.title);
     title.append(icon("arrow"));
     link.append(top, title, element("p", "", tool.extension?.summary ?? tool.description));
@@ -132,7 +143,9 @@
     const terms = normalize(query).split(/\s+/);
     const selected = tools.filter(tool => {
       if (favoritesOnly && !favorites.has(tool.id)) return false;
-      if (isRelease(activeGroup)) {
+      if (activeGroup === "plus") {
+        if (!newGroups.has(tool.release)) return false;
+      } else if (isRelease(activeGroup)) {
         if (tool.release !== activeGroup) return false;
       } else if (activeGroup !== "all" && tool.group !== activeGroup) return false;
       const haystack = normalize([categories[tool.group], tool.title, tool.keywords, tool.description].join(" "));
@@ -141,7 +154,12 @@
     $("search-info").hidden = !query;
     $("match-count").textContent = `「${query}」の検索結果　${selected.length}件`;
     const cards = $("cards");
-    $("archive-info").hidden = activeGroup !== "new";
+    $("archive-info").hidden = !archive.has(activeGroup);
+    $("release-title").textContent = archive.get(activeGroup) || "";
+    $("new-groups").hidden = !newGroups.has(activeGroup);
+    for (const link of $("new-groups").children) {
+      link.setAttribute("aria-current", String(link.hash === "#" + activeGroup));
+    }
     const highlight = tool => tool.studio && !isRelease(activeGroup);
     $("featured").replaceChildren(...selected.filter(highlight).map(makeCard));
     cards.replaceChildren(...selected.filter(tool => !highlight(tool)).map(makeCard));
@@ -175,7 +193,7 @@
   function setGroup(group) {
     activeGroup = group;
     for (const control of $("filters").children) {
-      control.setAttribute("aria-pressed", control.dataset.group === group);
+      control.setAttribute("aria-pressed", control.dataset.group === (newGroups.has(group) ? "plus" : group));
     }
     renderCards();
   }
@@ -281,6 +299,7 @@
 
   const ui = { el: element, btn: button, icon, announce, save, csv, backup, restore };
 
+  const recording = window.manabi.recording(ui);
   const work = window.manabi.workspace({ ...ui, clear: clearResult, show: showResult });
 
   function resultTable(table, index) {
@@ -448,6 +467,7 @@
       result.append(metrics);
     }
     if (data.text) result.append(resultText(data.text, currentTool.group === "math", data.answerLines));
+    if (data.extract) result.append(button(data.extract, "btn screen", () => copyResult({ text: data.text }, details)));
     if (data.plot) result.append(scatter(data.plot));
     if (data.curves) {
       data.curves.forEach((chart, i) => result.append(window.manabi.visuals.graph(chart, svg =>
@@ -455,6 +475,7 @@
     }
     if (data.truss) result.append(window.manabi.visuals.truss(data.truss, svg =>
       save(currentTool.id + ".svg", svg, "image/svg+xml;charset=utf-8")));
+    if (data.cues) result.append(recording.chapters(data.cues));
     if (data.timetable) result.append(window.manabi.timetable(data.timetable, ui));
     if (data.manuscript) result.append(window.manabi.visuals.manuscript(data.manuscript));
     if (data.bars?.rows.length) result.append(barChart(data.bars));
@@ -504,7 +525,7 @@
 
   function openTool(tool) {
     $("back").href = "#" + (lastList || "home");
-    $("back").lastElementChild.textContent = favoritesOnly ? "お気に入りに戻る" : lastList === "latest" ? "新着一覧に戻る" : "一覧に戻る";
+    $("back").lastElementChild.textContent = favoritesOnly ? "お気に入りに戻る" : newGroups.has(lastList) ? "新着一覧に戻る" : "一覧に戻る";
     const head = $("tool-head");
     head.className = "row " + tool.group;
     const text = element("div");
@@ -532,6 +553,7 @@
     $("fields").replaceChildren(...tool.fields.slice(0, tool.fields.length - extra.length).map(buildField));
     $("advanced-fields").replaceChildren(...extra.map(buildField));
     $("run").replaceChildren(tool.action, icon("arrow"));
+    if (tool.id === "audio-notes") recording.mount($("fields"));
     work.open(tool);
     heading.focus({ preventScroll: true });
   }
@@ -542,6 +564,7 @@
     const returning = currentTool && !tool ? currentTool.id : "";
     if (!currentTool && tool) lastScroll = window.scrollY;
     $("studio-area").replaceChildren();
+    recording.pause();
     work.close();
     $("fields").replaceChildren();
     $("advanced-fields").replaceChildren();
@@ -581,11 +604,18 @@
     filter.prepend(icon(key));
     $("filters").append(filter);
   }
+  for (const { key, label, items } of [{ key: "plus", label: "全分野" }, ...additions]) {
+    const link = element("a", "", label);
+    link.href = "#" + key;
+    if (items) link.append(element("span", "", String(items.length)));
+    $("new-groups").append(link);
+  }
   $("saved-count").textContent = favorites.size;
   $("help").onclick = () => $("guide").showModal();
   $("discard").onclick = () => {
     if (!window.confirm("このタブの全ツールの入力・採点結果・作業履歴を消去しますか？ お気に入りと保存したファイル、クリップボードの内容は残ります。")) return;
     $("guide").close();
+    recording.discard();
     drafts.clear();
     work.discard();
     $("query").value = "";

@@ -194,7 +194,7 @@
     function importText(control, field) {
       const picker = el("input");
       picker.type = "file";
-      picker.accept = ".txt,.csv,.tsv,text/plain,text/csv,text/tab-separated-values";
+      picker.accept = field.accept || ".txt,.csv,.tsv,text/plain,text/csv,text/tab-separated-values";
       picker.onchange = async () => {
         const file = picker.files[0];
         if (!file) return;

@@ -1,4 +1,4 @@
-"""全100本の動作例をChromiumで確認し、専用4本の保存データと印刷内容も検査する。"""
+"""全150本の動作例をChromiumで確認し、専用4本の保存データと印刷内容も検査する。"""
 
 import argparse
 import json
@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import wave
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -217,6 +218,57 @@ def check_work_copy(page, tool_id):
     assert result_text() == text, tool_id
 
 
+def check_fifty(page, folder):
+    """5分野の絞り込み、音声の区間指定、ノートと録音の分離を確認する。"""
+    page.goto(page.url.split("#")[0] + "#plus")
+    expect(page.locator(".new-tag")).to_have_count(50)
+    seen = set()
+    for group, size in [("school", 13), ("lessons", 12), ("research", 6), ("design", 12), ("undergrad", 7)]:
+        page.locator(f'#new-groups a[href="#plus-{group}"]').click()
+        expect(page.locator(".card")).to_have_count(size)
+        seen.update(page.locator(".card a").evaluate_all("links => links.map(a => a.hash)"))
+    assert len(seen) == 50
+    page.locator('#cards a[href="#audio-notes"]').click()
+    # 無音のテスト信号だけを端末内で用意する。
+    path = folder / "silence.wav"
+    with wave.open(str(path), "wb") as sample:
+        sample.setframerate(8000)
+        sample.setsampwidth(1)
+        sample.setnchannels(1)
+        sample.writeframes(b"\x80" * 80000)
+    page.locator(".recorder input").set_input_files(path)
+    expect(page.locator(".recorder p")).to_contain_text("00:10")
+    page.locator("#reset").click()
+    page.locator("#field-chapters").fill("00:01 目的\n00:04 方法")
+    page.get_by_text("長さを反映", exact=True).click()
+    expect(page.locator("#field-duration")).to_have_value("00:10")
+    page.locator("#run").click()
+    page.locator(".recorder select").select_option("2")
+    page.get_by_role("button", name="00:01から反復").click()
+    audio = page.locator("audio")
+    expect(audio).to_have_js_property("paused", False)
+    expect(audio).to_have_js_property("playbackRate", 2)
+    page.get_by_text("区間解除・停止", exact=True).click()
+    expect(audio).to_have_js_property("paused", True)
+    audio.evaluate("e => e.currentTime = 6")
+    page.get_by_text("時刻をメモに追加", exact=True).click()
+    page.keyboard.type("memo")
+    page.locator("#run").click()
+    expect(page.locator(".cue-row")).to_have_count(3)
+    with page.expect_download() as backup:
+        page.locator("#save-work").click()
+    contents = backup.value.path().read_bytes()
+    assert len(contents) < 1500 and b"silence.wav" not in contents and b"00:06 memo" in contents
+    page.get_by_text("音声を外す", exact=True).click()
+    expect(page.locator(".cue-row button").first).to_be_disabled()
+    page.locator("#sample").click()
+    page.locator("#back").click()
+    expect(page.locator(".card")).to_have_count(7)
+    page.locator('[data-group="all"]').click()
+    expect(page.locator(".card")).to_have_count(150)
+
+
+
 def check_new_tools(page, folder):
     """追加分の直リンク・絞り込み、図の保存、原稿の改ページを実際の画面で確かめる。"""
     page.goto(page.url.split("#")[0] + "#new")
@@ -234,7 +286,7 @@ def check_new_tools(page, folder):
     page.locator("#back").click()
     expect(page.locator("#archive-info")).to_be_visible()
     page.locator("#clear-search").click()
-    for group, count in [("office", 13), ("college", 13), ("engineering", 14), ("teaching", 9)]:
+    for group, count in [("office", 26), ("college", 26), ("engineering", 26), ("teaching", 21)]:
         page.locator(f'[data-group="{group}"]').click()
         expect(page.locator(".card")).to_have_count(count)
     page.locator('#cards a[href="#writing-grid"]').click()
@@ -251,14 +303,14 @@ def check_new_tools(page, folder):
     page.locator("#sample").click()
     page.locator("#back").click()
     page.locator('[data-group="all"]').click()
-    expect(page.locator(".card")).to_have_count(100)
+    expect(page.locator(".card")).to_have_count(150)
 
 
 def check_note_pdf(page, folder):
     """公開版と同じオフライン条件で、画像読込、並べ替え、復元とPDF出力を確認する。"""
     page.goto(page.url.split("#")[0] + "#latest")
     expect(page.locator(".card")).to_have_count(17)
-    expect(page.locator(".new-tag")).to_have_count(17)
+    expect(page.locator(".new-tag")).to_have_count(0)
     page.locator('a[href="#course-combinations"]').click()
     weekly = page.locator(".weekly-plan")
     weekly.locator("select").select_option("1")
@@ -335,12 +387,12 @@ def check_note_pdf(page, folder):
     page.locator("#back").click()
     expect(page.locator(".card")).to_have_count(17)
     page.locator('[data-group="all"]').click()
-    expect(page.locator(".card")).to_have_count(100)
+    expect(page.locator(".card")).to_have_count(150)
 
 
 def check_examples(page):
     links = page.locator("#cards .card a")
-    expect(links).to_have_count(96)
+    expect(links).to_have_count(146)
     for tool_id in links.evaluate_all("links => links.map(link => link.hash)"):
         page.locator(f'#cards a[href="{tool_id}"]').click()
         expect(page.locator("#result")).to_be_visible()
@@ -413,13 +465,14 @@ def exercise(browser, folder, url, file):
         page.goto(url + file)
         if file.startswith("dist/"):
             context.set_offline(True)
+        check_fifty(page, folder)
         check_new_tools(page, folder)
         check_note_pdf(page, folder)
         check_examples(page)
         check_import_and_review(page)
         check(page, folder)
         assert not errors, errors
-        print(f"{file} の全100本を確認しました。")
+        print(f"{file} の全150本を確認しました。")
 
 
 def main():
