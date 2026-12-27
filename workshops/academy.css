@@ -1,0 +1,61 @@
+.academy-view { min-width: 0; overflow-wrap: anywhere; }
+.academy-view > * + * { margin-top: 12px; }
+.academy-view h4 { margin: 0; font-size: 16px; line-height: 1.6; }
+.academy-view .work-actions select { min-width: 0; max-width: 100%; flex: 1 1 9em; text-overflow: ellipsis; }
+.academy-view .work-actions button { font-size: 14px; line-height: 1.55; }
+.academy-view .work-actions button:disabled { opacity: .5; cursor: default; }
+.academy-readout {
+  padding: 12px 14px; background: #f1f6f5; border-radius: 9px;
+  color: #26453d; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.academy-figure { margin: 12px 0 0; }
+.academy-graph { border: 1px solid #d8e3dc; border-radius: 12px; overflow-x: auto; }
+.academy-graph svg { width: 100%; height: auto; fill: #253b35; stroke: none; }
+.academy-figure .bare, .academy-view > .bare { color: var(--green); font-size: 13px; margin-left: auto; }
+.academy-plan { max-height: 360px; }
+.academy-plan th, .academy-plan td { vertical-align: middle; font-size: 13px; text-align: center; padding: 5px; }
+.academy-plan thead th { position: sticky; top: 0; z-index: 1; }
+.academy-plan tbody th { min-width: 8.5em; }
+.academy-plan td { min-width: 8.5em; }
+.academy-session {
+  display: block; width: 100%; white-space: pre-line; border: 1px solid #c4ddd3; padding: 7px 5px;
+  background: #f6fbf8; color: #18483a; border-radius: 8px; overflow-wrap: anywhere;
+}
+.academy-session[aria-pressed=true] { color: white; background: var(--green); border-color: var(--green); }
+.academy-question { background: #f5f8f0; border: 1px solid #d8e3cf; border-radius: 13px; padding: 18px; }
+.academy-question label { display: block; font-size: 14px; color: var(--green); font-weight: 700; }
+.academy-prompt { font-size: 20px; line-height: 1.75; font-weight: 600; margin: 4px 0 13px; }
+.academy-question .work-actions input { flex: 1 1 8em; min-width: 0; }
+.academy-question > .work-actions:last-child { margin-top: 10px; }
+.academy-question details { background: #fff; margin-block: 6px 15px; }
+.academy-question summary { padding: 8px 12px; }
+.academy-question details p { white-space: pre-line; padding: 2px 12px 12px; font-size: 14px; }
+.academy-correct { color: #116752; font-weight: bold; }
+.academy-retry { color: #93420b; font-weight: bold; }
+@media screen {
+  /* 解答を含む入力例は演習中に伏せ、テキスト欄を選ぶと編集できる。 */
+  #simple:has(.academy-quiz) .field:has(#field-items:not(:focus)) .hint { position: relative; }
+  #simple:has(.academy-quiz) #field-items:not(:focus) {
+    height: 52px; color: transparent; overflow: hidden; cursor: text; resize: none;
+  }
+  #simple:has(.academy-quiz) .field:has(#field-items:not(:focus)) .hint::before {
+    content: "選択して問題と正答を表示"; display: block; position: absolute; top: -44px; left: 12px;
+    color: var(--green); font-size: 14px; pointer-events: none;
+  }
+}
+@media (max-width: 520px) {
+  .academy-question { padding: 12px; }
+  .academy-view .work-actions select { flex-basis: 100%; }
+  .academy-view .work-actions button { font-size: 13px; }
+  .academy-plan td { min-width: 7.2em; }
+  .academy-graph text { font-size: 18px; }
+  .academy-graph text:first-of-type { font-size: 22px; }
+  .academy-graph text[text-anchor=end] { font-size: 16px; }
+  .academy-prompt { font-size: 18px; }
+}
+@media print {
+  .academy-view .academy-graph { border: none; overflow: visible; }
+  .academy-view .academy-graph svg { min-width: 0; }
+  .academy-plan { display: none; }
+  .academy-question, .academy-readout { border-radius: 0; color: black; background: white; border: 1px solid #bbb; }
+}

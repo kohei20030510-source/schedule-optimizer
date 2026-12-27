@@ -1,0 +1,56 @@
+.phys-panel {
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; background: #fafcfd; container-type: inline-size;
+}
+.phys-tools, .phys-actions, .phys-save, .phys-check {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.phys-select, .phys-slide {
+  font-size: 13px; display: flex; gap: 7px; align-items: center;
+  color: #29484d; font-weight: 600; min-width: 0;
+}
+.phys-select { flex-wrap: wrap; }
+.phys-select select {
+  padding: 7px 9px; background: #fff; font-size: 14px; font-weight: 500;
+  border: 1px solid #c2d2d8; border-radius: 8px;
+}
+.phys-slide { flex: 1 0 min(100%, 224px); }
+.phys-slide input { margin: 0; flex: 1 1 60px; accent-color: var(--green); }
+.phys-slide output { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+.phys-graphs { margin-top: 14px; overflow: auto; }
+.phys-graphs svg {
+  width: 100%; height: auto; stroke-width: 1; fill: none; stroke: none;
+  border: 1px solid #dce6e6; border-radius: 9px; break-inside: avoid;
+}
+.phys-graphs svg + svg { margin-top: 9px; }
+.phys-graphs :is([data-triangle], [data-probe]) { cursor: crosshair; }
+.phys-graphs [data-wave] { cursor: pointer; }
+.phys-zoom { display: none; }
+@container (width < 480px) {
+  .phys-zoom { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; }
+  .phys-zoom input { accent-color: var(--green); width: 16px; height: 16px; }
+  .phys-wide svg { min-width: 570px; }
+}
+.phys-probe {
+  display: grid; gap: 6px 13px; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  margin-top: 10px; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums;
+}
+.phys-probe span { display: block; font-size: 12px; color: var(--secondary); }
+.phys-probe strong { font-size: 14px; color: #17484c; }
+.phys-actions { margin-top: 12px; justify-content: space-between; }
+.phys-save .btn { padding: 7px 9px; font-size: 13px; }
+.phys-check { gap: 5px; font-size: 13px; cursor: pointer; }
+.phys-check input { accent-color: var(--green); width: 16px; height: 16px; }
+@media (max-width: 600px) {
+  .phys-panel { padding: 10px; }
+  .phys-select select { font-size: 16px; }
+  .phys-probe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  .phys-panel { background: white; padding: 0; border: 0; }
+  .phys-graphs { overflow: visible; margin: 0; }
+  .phys-graphs svg { margin-inline: auto; min-width: 0; border: 0; max-height: 120mm; }
+  .phys-graphs svg:first-child:not(:last-child) { max-height: 72mm; }
+  .phys-probe { break-inside: avoid; grid-template-columns: repeat(auto-fit, minmax(26mm, 1fr)); }
+  #result:has(.phys-check input:not(:checked)) > .sheet { display: none; }
+}

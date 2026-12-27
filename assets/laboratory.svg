@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 292" fill="none" stroke="#163f3a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" stroke="#d9e8df" stroke-width="1.6"/>
+    </pattern>
+    <g id="gear">
+      <path d="M-10-60h20l4 12 11 5 11-6 14 14-7 11 5 11 12 4v19l-12 4-5 10 6 12-14 14-11-7-10 5-4 12h-20l-4-12-10-5-11 7-14-14 6-12-5-10-12-4V-9l12-4 5-11-7-11 14-14 11 6 11-5z" fill="#ffd46b"/>
+      <circle r="33" fill="#fff6db"/>
+      <circle r="13" fill="#529e98"/>
+      <path d="M0-24v-2m24 26h2M0 24v2M-24 0h-2" stroke-width="4"/>
+    </g>
+  </defs>
+  <path d="M48 203q-51-65 50-110Q229 21 414 76q110 31 47 115" stroke="#62a99b" stroke-dasharray="6 9"/>
+  <g transform="rotate(-8 245 139)">
+    <rect x="98" y="53" width="272" height="181" rx="16" fill="#79b8a5"/>
+    <rect x="94" y="43" width="272" height="181" rx="16" fill="#fffef8"/>
+    <path d="M94 74h272"/>
+    <g fill="#ffa96f" stroke-width="2"><circle cx="111" cy="59" r="5"/><circle cx="129" cy="59" r="5" fill="#ffd57b"/><circle cx="147" cy="59" r="5" fill="#87ccac"/></g>
+    <path d="M112 82h237v128H112z" fill="url(#grid)" stroke="none"/>
+    <path d="M119 195h213m-203 9V94m-5 7 5-7 5 7m192 89 6 5-6 5"/>
+    <path d="M130 190c31 0 24-89 64-89s39 66 70 66 31-55 66-55" stroke-width="5" stroke="#128372"/>
+    <path d="M129 135h203" stroke="#e78841" stroke-width="3" stroke-dasharray="8 6"/>
+    <circle cx="194" cy="101" r="6" fill="#ffd578"/><circle cx="264" cy="167" r="6" fill="#ffd578"/>
+  </g>
+  <g transform="translate(367 195) rotate(17)"><use href="#gear" y="6"/><use href="#gear"/></g>
+  <g transform="translate(421 120) scale(.58) rotate(-6)"><use href="#gear"/></g>
+  <g transform="rotate(18 108 210)">
+    <path d="M70 151h54m-44 0v41l-38 61q-6 12 9 12h91q16 0 10-12l-38-61v-41" fill="#fffdf4"/>
+    <path d="M68 225q14-8 30 0t29-2l21 34q2 4-6 4H51q-8 0-5-5z" stroke="none" fill="#6ab9ad"/>
+    <path d="M62 225q17-10 36 0t34-2M100 165h14m-9 10h9m-14 10h14"/>
+    <circle cx="90" cy="239" r="5" fill="#fff"/><circle cx="112" cy="248" r="3" fill="#fff"/><circle cx="103" cy="211" r="4"/>
+  </g>
+  <path d="M65 52V28M53 40h24m364 175 13 21m-2-33 26 5M235 246v21m-10-10h20" stroke="#1b8373" stroke-width="4"/>
+</svg>

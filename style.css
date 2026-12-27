@@ -75,8 +75,8 @@ main { min-height: calc(100vh - 240px); }
 .intro { width: 56%; }
 .intro p, .card h2 { text-wrap: balance; }
 .hero h1 { font-size: clamp(32px, 3.2vw, 46px); letter-spacing: .025em; line-height: 1.42; color: #173e36; }
-.hero h1 span { white-space: nowrap; position: relative; }
-.hero h1 span::after {
+.hero h1 #hero-end { white-space: nowrap; position: relative; }
+.hero h1 #hero-end::after {
   content: ""; position: absolute; bottom: 6%; height: 22%; left: -1%; width: 102%;
   background: #ffd66f; transform: rotate(-1.5deg); z-index: -1; border-radius: 25% 12%;
 }
@@ -101,7 +101,7 @@ kbd { color: #707d77; border: 1px solid var(--border); border-radius: 5px; paddi
   color: var(--secondary); font-size: 14px; letter-spacing: .02em;
   padding: 13px 3px 15px; position: relative;
 }
-.filter[data-group=plus] { color: #a34814; }
+.filter[data-group=advanced] { color: #a34814; }
 .new-tag { background: #fff1e4; color: #94410c; font-size: 11px; padding: 1px 6px; border-radius: 4px; }
 .filter svg { width: 19px; height: 19px; }
 .filter[aria-pressed=true], .filter:hover { color: var(--green); }
@@ -260,7 +260,7 @@ dialog p { font-size: 14px; color: var(--secondary); }
   .hero { padding: 26px 20px 20px; min-height: 0; margin: 18px 0 12px; border-radius: 17px; }
   .intro { width: 100%; }
   .hero h1 { font-size: clamp(22px, 4.6vw, 29px); }
-  .hero h1 span { display: block; width: fit-content; }
+  .hero h1 #hero-end { display: block; width: fit-content; }
   .hero p { width: 64%; font-size: 12px; margin: 9px 0 15px; }
   .illustration { width: 46%; right: 0; top: 12%; }
   .finder { gap: 7px; padding: 0 10px; height: 45px; border-radius: 10px; }
@@ -357,4 +357,30 @@ dialog p { font-size: 14px; color: var(--secondary); }
 @media (max-width: 480px) {
   .cue-row { grid-template-columns: 1fr auto auto; }
   .cue-row span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+}
+
+/* 応用ツールの一覧と専用グラフ */
+.lab-art, .advanced-catalog .illustration:not(.lab-art) { display: none; }
+.advanced-catalog .lab-art { display: block; }
+.advanced-catalog .hero { background: #e0f3ec; border-color: #c7e7de; }
+.advanced-catalog .hero::before {
+  background-image: linear-gradient(90deg,#317a681f 1px,transparent 1px), linear-gradient(#317a681f 1px,transparent 1px);
+}
+.advanced-catalog #hero-end { margin-left: .23em; }
+.advanced-catalog #hero-end::after { background: #8cdab9; }
+.past-link { font-size: 13px; color: var(--secondary); margin-right: 8px; }
+.past-link:hover { color: var(--green); text-decoration: underline; }
+.lab-view { min-width: 0; }
+.lab-view :is(canvas, img, select, input) { max-width: 100%; min-width: 0; }
+@media (max-width: 700px) {
+  .site-head .past-link { display: none; }
+  #hero-end { margin-left: 0 !important; }
+}
+@media (max-width: 690px) {
+  .advanced-catalog #new-groups { grid-template-columns: repeat(2, 1fr); }
+  .advanced-catalog #new-groups a:first-child { grid-column: 1 / -1; }
+}
+@media print {
+  .lab-view figure { break-inside: avoid; }
+  .lab-view :is(button, select) { display: none !important; }
 }

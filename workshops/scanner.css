@@ -1,0 +1,22 @@
+.scan-view { background: #f3f7f5; padding: 15px; border-radius: 14px; }
+.scan-btns, .scan-picks { display: flex; flex-wrap: wrap; gap: 7px; }
+.scan-btns button { padding: 8px 11px; }
+.scan-btns button:first-child { color: var(--green); }
+.scan-template { background: white; margin: 12px 0; }
+.scan-template svg { display: block; width: min(100%, 350px); height: auto; margin: auto; stroke: none; }
+.scan-view .hint { margin-bottom: 12px; }
+.scan-work { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); }
+.scan-work > canvas { margin-inline: auto; max-height: 520px; width: auto; height: auto; display: block; cursor: crosshair; }
+.scan-strip { display: block; width: 100%; margin-bottom: 7px; }
+.scan-picks button { font-size: 13px; padding: 6px 9px; }
+.scan-picks .scan-flag { background: #ffedda; color: #923810; }
+.scan-picks [aria-pressed=true] { border-color: #084e44; box-shadow: inset 0 0 0 1px #084e44; }
+.scan-correction label { display: block; margin-top: 12px; font-size: 14px; }
+.scan-correction input { display: block; margin-top: 4px; width: 100%; padding: 9px; background: #fff; border-radius: 8px; border: 1px solid #cad7d0; font: 16px monospace; }
+.scan-print { display: none; }
+@media print {
+  body:has(.scan-print) > :not(.scan-print) { display: none !important; }
+  .scan-print { display: block; page: mark-sheet; }
+  .scan-print svg { display: block; width: 209mm; height: auto; margin: 0 auto; print-color-adjust: exact; }
+  @page mark-sheet { size: A4; margin: 0; }
+}

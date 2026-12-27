@@ -2,7 +2,7 @@
   "use strict";
   const { icon, csv, plainText } = window.manabi;
   const categories = {
-    all: "すべて", plus: "新着50本", classroom: "塾の運営", office: "塾の事務", teaching: "授業づくり",
+    all: "すべて", advanced: "応用20本", classroom: "塾の運営", office: "塾の事務", teaching: "授業づくり",
     study: "英語・教材", math: "数学演習", campus: "大学・工学", college: "履修・研究", engineering: "工学演習",
   };
   const { classroom, operations, study, materials, math, campus } = window.manabi;
@@ -12,6 +12,22 @@
   function integratedGroup(source, group, release) {
     return window.manabi[source].map(tool => window.manabi.project.integrated({ ...tool, release }, group));
   }
+  // 計算は既存の保存・比較処理を共用し、図と操作は分野別モジュールが担当する。
+  function labGroup(source, group, release) {
+    return integratedGroup(source, group, release).map(tool => ({ ...tool, view: window.manabi[source + "View"] }));
+  }
+  const advanced = [
+    { key: "advanced-academy", label: "塾・演習", items: [
+      ...labGroup("academy", "classroom", "advanced-academy"),
+      ...labGroup("scanner", "teaching", "advanced-academy"),
+    ] },
+    { key: "advanced-logic", label: "数式・最適化", items: labGroup("logic", "campus", "advanced-logic") },
+    { key: "advanced-models", label: "機械学習", items: labGroup("models", "college", "advanced-models") },
+    { key: "advanced-physics", label: "工学実験", items: [
+      ...labGroup("physics", "engineering", "advanced-physics"),
+      ...labGroup("mechanism", "engineering", "advanced-physics"),
+    ] },
+  ];
   const additions = [
     ["school", "office", "塾の現場"],
     ["lessons", "teaching", "教科指導"],
@@ -21,8 +37,14 @@
   ].map(([file, group, label]) => ({
     key: "plus-" + file, label, items: integratedGroup(file, group, "plus-" + file),
   }));
-  const newGroups = new Set(["plus", ...additions.map(group => group.key)]);
-  const archive = new Map([["latest", "前回追加の17本"], ["new", "以前に追加した32本"]]);
+  const editions = new Map([["advanced", advanced], ["plus", additions]]);
+  const parent = new Map();
+  for (const [key, groups] of editions) {
+    parent.set(key, key);
+    for (const group of groups) parent.set(group.key, key);
+  }
+  const isAdvanced = group => parent.get(group) === "advanced";
+  const archive = new Map([["latest", "以前に追加した17本"], ["new", "以前に追加した32本"]]);
   const previous = ["office", "teaching", "college", "engineering"].map(key => integratedGroup(key, key, "new"));
   const latest = [
     integratedGroup("desk", "office", "latest"),
@@ -44,13 +66,13 @@
   const drafts = new Map();
   const tools = [...featured];
   // 既存の並びを保ち、新着は分野ごとに交互に並べる。
-  for (const groups of [additions.map(group => group.items), latest, collections]) {
+  for (const groups of [advanced.map(group => group.items), additions.map(group => group.items), latest, collections]) {
     const length = Math.max(...groups.map(group => group.length));
     for (let i = 0; i < length; i++) {
       for (const group of groups) if (group[i]) tools.push(group[i]);
     }
   }
-  const isRelease = group => newGroups.has(group) || archive.has(group);
+  const isRelease = group => parent.has(group) || archive.has(group);
   const byId = new Map(tools.map(tool => [tool.id, tool]));
   const $ = id => document.getElementById(id);
   const brand = "まなびの道具箱";
@@ -129,7 +151,7 @@
     link.href = "#" + tool.id;
     const top = element("div", "category", categories[tool.group]);
     top.prepend(badge(tool));
-    if (newGroups.has(tool.release)) top.append(element("span", "new-tag", "新着"));
+    if (isAdvanced(tool.release)) top.append(element("span", "new-tag", "応用"));
     const title = element("h2", "", tool.title);
     title.append(icon("arrow"));
     link.append(top, title, element("p", "", tool.extension?.summary ?? tool.description));
@@ -143,8 +165,8 @@
     const terms = normalize(query).split(/\s+/);
     const selected = tools.filter(tool => {
       if (favoritesOnly && !favorites.has(tool.id)) return false;
-      if (activeGroup === "plus") {
-        if (!newGroups.has(tool.release)) return false;
+      if (editions.has(activeGroup)) {
+        if (parent.get(tool.release) !== activeGroup) return false;
       } else if (isRelease(activeGroup)) {
         if (tool.release !== activeGroup) return false;
       } else if (activeGroup !== "all" && tool.group !== activeGroup) return false;
@@ -154,10 +176,18 @@
     $("search-info").hidden = !query;
     $("match-count").textContent = `「${query}」の検索結果　${selected.length}件`;
     const cards = $("cards");
-    $("archive-info").hidden = !archive.has(activeGroup);
-    $("release-title").textContent = archive.get(activeGroup) || "";
-    $("new-groups").hidden = !newGroups.has(activeGroup);
+    const edition = parent.get(activeGroup);
+    const lab = isAdvanced(activeGroup);
+    $("catalog").classList.toggle("advanced-catalog", lab);
+    $("hero-title").textContent = lab ? "応用ツール" : "授業と自習の";
+    $("hero-end").textContent = lab ? "20本" : "便利ツール";
+    $("intro-text").hidden = lab;
+    $("intro-advanced").hidden = !lab;
+    $("archive-info").hidden = !archive.has(activeGroup) && edition !== "plus";
+    $("release-title").textContent = archive.get(activeGroup) || "前回追加の50本";
+    $("new-groups").hidden = !edition;
     for (const link of $("new-groups").children) {
+      link.hidden = link.dataset.edition !== edition;
       link.setAttribute("aria-current", String(link.hash === "#" + activeGroup));
     }
     const highlight = tool => tool.studio && !isRelease(activeGroup);
@@ -193,7 +223,7 @@
   function setGroup(group) {
     activeGroup = group;
     for (const control of $("filters").children) {
-      control.setAttribute("aria-pressed", control.dataset.group === (newGroups.has(group) ? "plus" : group));
+      control.setAttribute("aria-pressed", control.dataset.group === (isAdvanced(group) ? "advanced" : group));
     }
     renderCards();
   }
@@ -466,6 +496,12 @@
       }
       result.append(metrics);
     }
+    if (data.exhibit) {
+      const display = element("section", "lab-view");
+      display.setAttribute("aria-label", currentTool.title + "の操作と表示");
+      display.append(currentTool.view(currentTool.id, data.exhibit, ui));
+      result.append(display);
+    }
     if (data.text) result.append(resultText(data.text, currentTool.group === "math", data.answerLines));
     if (data.extract) result.append(button(data.extract, "btn screen", () => copyResult({ text: data.text }, details)));
     if (data.plot) result.append(scatter(data.plot));
@@ -525,7 +561,7 @@
 
   function openTool(tool) {
     $("back").href = "#" + (lastList || "home");
-    $("back").lastElementChild.textContent = favoritesOnly ? "お気に入りに戻る" : newGroups.has(lastList) ? "新着一覧に戻る" : "一覧に戻る";
+    $("back").lastElementChild.textContent = favoritesOnly ? "お気に入りに戻る" : isAdvanced(lastList) ? "応用一覧に戻る" : "一覧に戻る";
     const head = $("tool-head");
     head.className = "row " + tool.group;
     const text = element("div");
@@ -549,6 +585,7 @@
       heading.focus({ preventScroll: true });
       return;
     }
+    $("simple").classList.toggle("lab-workspace", !!tool.view);
     const extra = tool.extension.fields;
     $("fields").replaceChildren(...tool.fields.slice(0, tool.fields.length - extra.length).map(buildField));
     $("advanced-fields").replaceChildren(...extra.map(buildField));
@@ -604,11 +641,14 @@
     filter.prepend(icon(key));
     $("filters").append(filter);
   }
-  for (const { key, label, items } of [{ key: "plus", label: "全分野" }, ...additions]) {
-    const link = element("a", "", label);
-    link.href = "#" + key;
-    if (items) link.append(element("span", "", String(items.length)));
-    $("new-groups").append(link);
+  for (const [edition, groups] of editions) {
+    for (const { key, label, items } of [{ key: edition, label: "全分野" }, ...groups]) {
+      const link = element("a", "", label);
+      link.href = "#" + key;
+      link.dataset.edition = edition;
+      if (items) link.append(element("span", "", String(items.length)));
+      $("new-groups").append(link);
+    }
   }
   $("saved-count").textContent = favorites.size;
   $("help").onclick = () => $("guide").showModal();
@@ -625,7 +665,7 @@
     route();
     announce("このタブの作業内容を消去しました。");
   };
-  for (const close of document.querySelectorAll(".close")) close.onclick = () => $("guide").close();
+  for (const close of document.querySelectorAll(".close, #guide a")) close.onclick = () => $("guide").close();
   $("query").oninput = renderCards;
   $("clear-search").onclick = () => {
     $("query").value = "";

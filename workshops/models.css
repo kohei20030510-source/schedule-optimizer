@@ -1,0 +1,56 @@
+.model-view {
+  min-width: 0;
+  margin: 0;
+  padding: 13px;
+  border: 1px solid #dbe6e1;
+  border-radius: 14px;
+  background: #f6faf8;
+}
+.model-view .model-modes, .model-view .model-options, .model-view .model-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.model-view .model-modes button {
+  padding: 7px 13px;
+  color: #40635e;
+  border: 1px solid #c5d9d0;
+  border-radius: 20px;
+  background: white;
+  font-size: 14px;
+}
+.model-view .model-modes button:hover { border-color: var(--green); }
+.model-view .model-modes button[aria-pressed="true"] { color: white; background: var(--green); border-color: var(--green); }
+.model-view .model-options { margin-top: 12px; }
+.model-view .model-options label { display: grid; flex: 1 1 110px; min-width: 0; font-size: 12px; color: var(--secondary); gap: 3px; }
+.model-view .model-options .model-slider { flex: 2 1 174px; }
+.model-view .model-options select, .model-view .model-options input {
+  width: 100%;
+  min-height: 37px;
+  margin: 0;
+  border: 1px solid #c4d2cc;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  color: var(--ink);
+  padding-inline: 6px;
+  accent-color: var(--green);
+}
+.model-view .model-drawing { max-width: 100%; overflow-x: auto; border-radius: 9px; margin: 13px 0 10px; }
+.model-view .model-drawing svg { display: block; width: 100%; height: auto; min-width: 490px; fill: #193a37; stroke: none; }
+.model-view .model-detail { color: #175647; font-size: 14px; margin-block: 6px; font-variant-numeric: tabular-nums; }
+.model-view .model-foot { gap: 10px; }
+.model-view figcaption.hint { flex: 1 1 220px; margin: 0; }
+.model-view .btn { white-space: nowrap; margin-left: auto; padding: 7px 9px; font-size: 13px; }
+@media (max-width: 540px) {
+  .model-view { padding: 9px; }
+  .model-view .model-modes { gap: 5px; }
+  .model-view .model-modes button { padding: 7px 8px; font-size: 13px; }
+  .model-view .model-options select { font-size: 16px; }
+}
+@media print {
+  .model-view { background: white; border: 0; padding: 0; break-inside: avoid; }
+  .model-view .model-drawing { overflow: visible; }
+  .model-view .model-drawing svg { min-width: 0; max-height: 156mm; }
+}

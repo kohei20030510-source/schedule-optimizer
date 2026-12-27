@@ -1,0 +1,11 @@
+.crank-view canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+.crank-view .crank-scene { cursor: grab; touch-action: none; background: radial-gradient(ellipse at 42% 20%,#f9fbfa,#dce8e6); border-radius: 14px; }
+.crank-view .crank-scene:active { cursor: grabbing; }
+.crank-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-block: 12px; }
+.crank-actions .btn, .crank-actions select { border: 1px solid var(--border); padding: 7px 11px; border-radius: 9px; font-size: 14px; background: white; }
+.crank-actions:first-of-type button:first-child { background: #136655; color: white; min-width: 90px; }
+.crank-view input { accent-color: var(--green); width: 100%; }
+.crank-readout { display: grid; grid-template-columns: repeat(auto-fit,minmax(106px,1fr)); gap: 6px; margin-top: 8px; }
+.crank-readout div { font-size: 12px; background: #f6f7fa; padding: 7px 9px; border-radius: 9px; }
+.crank-readout strong { display: block; font-variant-numeric: tabular-nums; font-size: 16px; }
+@media print { .crank-view { break-inside: avoid; } .crank-view input { display: none; } }
