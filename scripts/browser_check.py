@@ -228,12 +228,16 @@ def check_advanced(page, folder):
     page.goto(base + "#advanced")
     expect(page.locator(".card")).to_have_count(20)
     expect(page.locator(".card .new-tag")).to_have_count(20)
+    all_links = set(page.locator(".card a").evaluate_all("links => links.map(a => a.hash)"))
     seen = set()
     for group, size in [("academy", 6), ("physics", 6), ("models", 5), ("logic", 3)]:
-        page.locator(f'#new-groups a[href="#advanced-{group}"]').click()
+        # 塾・演習と工学実験は共に6本。件数だけでは切替前の一覧も一致する。
+        tab = page.locator(f'#new-groups a[href="#advanced-{group}"]')
+        tab.click()
+        expect(tab).to_have_attribute("aria-current", "true")
         expect(page.locator(".card")).to_have_count(size)
         seen.update(page.locator(".card a").evaluate_all("links => links.map(a => a.hash)"))
-    assert len(seen) == 20
+    assert len(seen) == 20 and seen == all_links
 
     page.locator('#cards a[href="#equation-audit"]').click()
     expect(page.locator(".proof-inspect")).to_contain_text("失った解　0")
