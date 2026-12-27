@@ -13,6 +13,18 @@ const all = Object.entries(modules).flatMap(([group, names]) => {
   assert.deepEqual(Object.keys(extensions).sort(), tools.map(t => t.id).sort());
   return tools.map(tool => p.attach({ ...tool, group }, extensions[tool.id]));
 });
+const extra = ["office", "teaching", "college", "engineering"];
+for (const group of extra) {
+  const tools = require("../tools/" + group + ".js");
+  assert.equal(tools.length, 8);
+  all.push(...tools.map(tool => p.integrated(tool, group)));
+}
+test("全83本の直リンクに重複がなく、各ツールに別々の保存先がある", () => {
+  const ids = ["meetings", "analysis", "paper", ...all.map(t => t.id)];
+  assert.equal(ids.length, 83);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.every(id => /^[a-z-]+$/.test(id) && !["new", "saved", "home"].includes(id)));
+});
 const find = id => all.find(t => t.id === id);
 const sample = tool => p.frame(tool.example, "検証用 A", 371908);
 const roundtrip = (t, b) => p.restore(t, JSON.parse(JSON.stringify(b.data())));

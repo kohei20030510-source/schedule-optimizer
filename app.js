@@ -2,12 +2,16 @@
   "use strict";
   const { icon, csv, plainText } = window.manabi;
   const categories = {
-    all: "すべて", classroom: "塾の運営", study: "英語・教材", math: "数学演習", campus: "大学・工学",
+    all: "すべて", new: "新着32本", classroom: "塾の運営", office: "塾の事務", teaching: "授業づくり",
+    study: "英語・教材", math: "数学演習", campus: "大学・工学", college: "履修・研究", engineering: "工学演習",
   };
   const { classroom, operations, study, materials, math, campus } = window.manabi;
   const sets = { classroom: classroom.concat(operations), study: study.concat(materials), math, campus };
   const collections = Object.entries(sets).map(([group, items]) => items.map(tool =>
     window.manabi.project.attach({ ...tool, group }, window.manabi[group + "Workshop"][tool.id])));
+  const additions = ["office", "teaching", "college", "engineering"].map(group =>
+    window.manabi[group].map(tool => window.manabi.project.integrated({ ...tool, isNew: true }, group)));
+  collections.unshift(...additions);
   const featured = [
     { id: "meetings", group: "classroom", title: "面談管理", keywords: "三者面談 希望調整 時間割 連絡 予約",
       description: "複数の面談室で希望を調整し、確定した枠を残して再配置します。" },
@@ -99,6 +103,7 @@
     link.href = "#" + tool.id;
     const top = element("div", "category", categories[tool.group]);
     top.prepend(badge(tool));
+    if (tool.isNew) top.append(element("span", "new-tag", "新着"));
     const title = element("h2", "", tool.title);
     title.append(icon("arrow"));
     link.append(top, title, element("p", "", tool.extension?.summary ?? tool.description));
@@ -112,7 +117,9 @@
     const terms = normalize(query).split(/\s+/);
     const selected = tools.filter(tool => {
       if (favoritesOnly && !favorites.has(tool.id)) return false;
-      if (activeGroup !== "all" && tool.group !== activeGroup) return false;
+      if (activeGroup === "new") {
+        if (!tool.isNew) return false;
+      } else if (activeGroup !== "all" && tool.group !== activeGroup) return false;
       const haystack = normalize([categories[tool.group], tool.title, tool.keywords, tool.description].join(" "));
       return terms.every(term => haystack.includes(term));
     });
@@ -134,10 +141,18 @@
       empty.append(element("h2", "", "該当するツールが見つかりませんでした"),
         button("絞り込みを解除", "btn", () => {
           $("query").value = "";
-          setGroup("all");
+          chooseGroup("all");
         }));
     }
     cards.append(empty);
+  }
+
+  function chooseGroup(group) {
+    if (!favoritesOnly && (group === "new" || activeGroup === "new")) {
+      lastList = group === "new" ? "new" : "home";
+      history.replaceState(null, "", "#" + lastList);
+    }
+    setGroup(group);
   }
 
   function setGroup(group) {
@@ -303,10 +318,10 @@
     return { section, visible };
   }
 
-  function barChart({ title, rows, unit }) {
+  function barChart({ title, rows, unit, minimumScale = 1 }) {
     const figure = element("figure", "work-bars");
     figure.append(element("figcaption", "", title));
-    const max = Math.max(1, ...rows.map(([, n]) => n));
+    const max = Math.max(minimumScale, ...rows.map(([, n]) => n));
     for (const [label, number] of rows) {
       const line = element("div");
       const bar = element("progress");
@@ -417,6 +432,11 @@
     }
     if (data.text) result.append(resultText(data.text, currentTool.group === "math", data.answerLines));
     if (data.plot) result.append(scatter(data.plot));
+    if (data.curves) {
+      data.curves.forEach((chart, i) => result.append(window.manabi.visuals.graph(chart, svg =>
+        save(currentTool.id + "-" + (i + 1) + ".svg", svg, "image/svg+xml;charset=utf-8"))));
+    }
+    if (data.manuscript) result.append(window.manabi.visuals.manuscript(data.manuscript));
     if (data.bars?.rows.length) result.append(barChart(data.bars));
     const tables = (data.tables || []).map(resultTable);
     result.append(...tables.map(t => t.section));
@@ -463,8 +483,8 @@
   }
 
   function openTool(tool) {
-    $("back").href = favoritesOnly ? "#saved" : "#home";
-    $("back").lastElementChild.textContent = favoritesOnly ? "お気に入りに戻る" : "一覧に戻る";
+    $("back").href = "#" + (lastList || "home");
+    $("back").lastElementChild.textContent = favoritesOnly ? "お気に入りに戻る" : lastList === "new" ? "新着一覧に戻る" : "一覧に戻る";
     const head = $("tool-head");
     head.className = "row " + tool.group;
     const text = element("div");
@@ -522,9 +542,9 @@
     document.title = favoritesOnly ? "お気に入り | " + brand : brand + " | 授業と自習の便利ツール";
     document.querySelector(".hero").hidden = favoritesOnly;
     $("favorites-head").hidden = !favoritesOnly;
-    const list = favoritesOnly ? "saved" : "home";
+    const list = favoritesOnly ? "saved" : hash === "new" ? "new" : "home";
     if (lastList !== list) {
-      activeGroup = "all";
+      activeGroup = list === "new" ? "new" : "all";
       $("query").value = "";
       lastScroll = 0;
     }
@@ -536,7 +556,7 @@
 
   for (const holder of document.querySelectorAll("[data-icon]")) holder.replaceWith(icon(holder.dataset.icon));
   for (const [key, label] of Object.entries(categories)) {
-    const filter = button(label, "filter", () => setGroup(key));
+    const filter = button(label, "filter", () => chooseGroup(key));
     filter.dataset.group = key;
     filter.prepend(icon(key));
     $("filters").append(filter);

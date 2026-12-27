@@ -1,0 +1,16 @@
+.line-figure { margin: 20px 0; text-align: right; break-inside: avoid; }
+.line-figure svg, .manuscript svg {
+  width: 100%; height: auto; fill: #213b37; stroke: none; stroke-width: 1;
+  margin: 12px 0; border: 1px solid var(--border); border-radius: 10px;
+}
+.line-figure button { font-size: 13px; margin-left: auto; padding: 6px 10px; }
+@media (max-width: 600px) {
+  .line-figure, .manuscript { overflow-x: auto; }
+  .line-figure svg, .manuscript svg { min-width: 490px; }
+}
+@media print {
+  .line-figure svg, .manuscript svg { margin: 0; min-width: 0; border: none; }
+  #result:has(.manuscript) > :not(.manuscript) { display: none; }
+  .manuscript svg { max-width: 175mm; margin: auto; break-inside: avoid; }
+  .manuscript svg + svg { break-before: page; }
+}

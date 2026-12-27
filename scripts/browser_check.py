@@ -1,4 +1,4 @@
-"""全51本の動作例をChromiumで確認し、主要3本の保存データと印刷内容も検査する。"""
+"""全83本の動作例をChromiumで確認し、主要3本の保存データと印刷内容も検査する。"""
 
 import argparse
 import json
@@ -217,9 +217,46 @@ def check_work_copy(page, tool_id):
     assert result_text() == text, tool_id
 
 
+def check_new_tools(page, folder):
+    """追加分の直リンク・絞り込み、図の保存、原稿の改ページを実際の画面で確かめる。"""
+    page.goto(page.url.split("#")[0] + "#new")
+    expect(page.locator(".card")).to_have_count(32)
+    expect(page.locator(".new-tag")).to_have_count(32)
+    page.locator("#query").fill("放物線")
+    expect(page.locator(".card")).to_have_count(1)
+    page.locator('#cards a[href="#function-plot"]').click()
+    expect(page.locator(".line-figure polyline")).to_have_count(2)
+    with page.expect_download() as item:
+        page.locator(".line-figure button").click()
+    svg = item.value.path().read_text()
+    assert svg.startswith('<svg xmlns="http://www.w3.org/2000/svg"') and svg.count("<polyline") == 2
+    assert "NaN" not in svg and "Infinity" not in svg
+    page.locator("#back").click()
+    expect(page.locator('[data-group="new"]')).to_have_attribute("aria-pressed", "true")
+    page.locator("#clear-search").click()
+    for group in ("office", "college", "engineering", "teaching"):
+        page.locator(f'[data-group="{group}"]').click()
+        expect(page.locator(".card")).to_have_count(8)
+    page.locator('#cards a[href="#writing-grid"]').click()
+    page.locator("#field-body").fill("あ\n" * 20)
+    page.locator("#run").click()
+    expect(page.locator(".manuscript svg")).to_have_count(1)
+    page.locator("#field-body").fill("あ\n" * 21)
+    page.locator("#run").click()
+    expect(page.locator(".manuscript svg")).to_have_count(2)
+    path = folder / "manuscript.pdf"
+    page.pdf(path=path, prefer_css_page_size=True)
+    text = subprocess.check_output(["pdftotext", str(path), "-"]).decode()
+    assert text.count("\f") == 2 and "コメント" in text and "使用マス" not in text
+    page.locator("#sample").click()
+    page.locator("#back").click()
+    page.locator('[data-group="all"]').click()
+    expect(page.locator(".card")).to_have_count(83)
+
+
 def check_examples(page):
     links = page.locator("#cards .card a")
-    expect(links).to_have_count(48)
+    expect(links).to_have_count(80)
     for tool_id in links.evaluate_all("links => links.map(link => link.hash)"):
         page.locator(f'#cards a[href="{tool_id}"]').click()
         expect(page.locator("#result")).to_be_visible()
@@ -292,11 +329,12 @@ def exercise(browser, folder, url, file):
         page.goto(url + file)
         if file.startswith("dist/"):
             context.set_offline(True)
+        check_new_tools(page, folder)
         check_examples(page)
         check_import_and_review(page)
         check(page, folder)
         assert not errors, errors
-        print(f"{file} の全51本を確認しました。")
+        print(f"{file} の全83本を確認しました。")
 
 
 def main():

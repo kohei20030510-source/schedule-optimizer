@@ -1,8 +1,8 @@
 # まなびの道具箱
 
-[ブラウザで全51本を使う](https://kohei20030510-source.github.io/schedule-optimizer/)
+[新着32本を開く](https://kohei20030510-source.github.io/schedule-optimizer/#new) ・ [ブラウザで全83本を使う](https://kohei20030510-source.github.io/schedule-optimizer/)
 
-授業や自習で使える51本のツールをGitHub Pagesで公開しています。スマートフォンやパソコンのブラウザから、ダウンロードやログインなしで使えます。
+授業や自習で使える83本のツールをGitHub Pagesで公開しています。スマートフォンやパソコンのブラウザから、ダウンロードやログインなしで使えます。
 
 [面談管理](https://kohei20030510-source.github.io/schedule-optimizer/#meetings) ・ [テスト分析レポート](https://kohei20030510-source.github.io/schedule-optimizer/#analysis) ・ [数学テスト編集室](https://kohei20030510-source.github.io/schedule-optimizer/#paper)
 
@@ -18,7 +18,7 @@
 
 ![まなびの道具箱の検索欄とツール一覧](docs/catalog.png)
 
-## 分野別の48本を使う
+## 分野別の80本を使う
 
 | 分野と使い方 | できることの例 |
 | --- | --- |
@@ -26,6 +26,10 @@
 | [英語・教材](docs/study.md) | 苦手語の優先出題、解き直し、英文の通過時間、既習範囲を除外した日割り計画、復習日の繰り下げ、複数組の抽選 |
 | [数学演習](docs/math.md) | 標準36形式と応用12形式、配点と解答欄の設定、1問ごとのヒント、部分点、復習と初回・直近の成績比較 |
 | [大学・工学](docs/campus.md) | 測定値の規格判定、回帰分析の予測区間、減速比と効率、目標利益の逆算、履修案の比較と必要な評価点の計算 |
+| [塾の事務](docs/office.md) | 請求と分割入金の照合、発注数の計算、体験授業からの再連絡、出願期限や同意書の管理 |
+| [授業づくり](docs/teaching.md) | 授業の進行、宿題の直し、ペア交代、作文の評価、講師間の引き継ぎ、教材の作成、入試の配点換算 |
+| [履修・研究](docs/college.md) | 卒業単位や履修順の確認、引用漏れの点検、研究発表の練習、立替精算、アンケート集計 |
+| [工学演習](docs/engineering.md) | 梁の断面力図、回路や振動の応答、圧力損失、多層壁の温度、寸法公差と測定不確かさの計算 |
 
 ### 前の案を残して条件を比べる
 
@@ -105,7 +109,22 @@ S02,A,B,C
 
 [数学テスト編集室の画面を見る](docs/paper.png)
 
-## 分野別の48本の一覧
+## 新着32本の直リンク
+
+| 塾の事務 | 授業づくり | 履修・研究 | 工学演習 |
+| --- | --- | --- | --- |
+| [請求と入金の消し込み](https://kohei20030510-source.github.io/schedule-optimizer/#invoice-match) | [1コマの授業進行表](https://kohei20030510-source.github.io/schedule-optimizer/#lesson-design) | [卒業単位の区分別点検](https://kohei20030510-source.github.io/schedule-optimizer/#credits-audit) | [単純支持梁の反力と断面力](https://kohei20030510-source.github.io/schedule-optimizer/#beam) |
+| [教材の在庫と発注](https://kohei20030510-source.github.io/schedule-optimizer/#stock-order) | [宿題の直しと再提出](https://kohei20030510-source.github.io/schedule-optimizer/#homework-log) | [前提科目と履修順](https://kohei20030510-source.github.io/schedule-optimizer/#prerequisites) | [直並列回路の電流と電力](https://kohei20030510-source.github.io/schedule-optimizer/#resistors) |
+| [貸出と返却の管理](https://kohei20030510-source.github.io/schedule-optimizer/#loan-tracker) | [ペア練習の交代表](https://kohei20030510-source.github.io/schedule-optimizer/#peer-rounds) | [引用と参考文献の照合](https://kohei20030510-source.github.io/schedule-optimizer/#citation-check) | [直列RLC回路の周波数応答](https://kohei20030510-source.github.io/schedule-optimizer/#rlc) |
+| [体験授業の進捗管理](https://kohei20030510-source.github.io/schedule-optimizer/#trial-followup) | [記述・作文の観点別評価](https://kohei20030510-source.github.io/schedule-optimizer/#rubric) | [グループ課題の工程表](https://kohei20030510-source.github.io/schedule-optimizer/#critical-path) | [ばね振動系の周波数応答](https://kohei20030510-source.github.io/schedule-optimizer/#vibration) |
+| [出願・納付の期限管理](https://kohei20030510-source.github.io/schedule-optimizer/#application-deadlines) | [講師間の引き継ぎ台帳](https://kohei20030510-source.github.io/schedule-optimizer/#handover) | [ゼミ発表のリハーサル](https://kohei20030510-source.github.io/schedule-optimizer/#talk-rehearsal) | [管内流れと圧力損失](https://kohei20030510-source.github.io/schedule-optimizer/#pipe) |
+| [講座の定員と繰り上げ](https://kohei20030510-source.github.io/schedule-optimizer/#course-waitlist) | [関数グラフの板書作成](https://kohei20030510-source.github.io/schedule-optimizer/#function-plot) | [通学定期と都度運賃の比較](https://kohei20030510-source.github.io/schedule-optimizer/#commuter-pass) | [多層壁の熱抵抗と温度](https://kohei20030510-source.github.io/schedule-optimizer/#wall) |
+| [印刷部数と費用の見積もり](https://kohei20030510-source.github.io/schedule-optimizer/#print-estimate) | [入試配点の方式別換算](https://kohei20030510-source.github.io/schedule-optimizer/#entrance-score) | [研究費の立替精算](https://kohei20030510-source.github.io/schedule-optimizer/#expense-split) | [寸法公差の積み上げ](https://kohei20030510-source.github.io/schedule-optimizer/#tolerance-stack) |
+| [配布物と同意書の回収確認](https://kohei20030510-source.github.io/schedule-optimizer/#form-collection) | [縦書き原稿用紙の作成](https://kohei20030510-source.github.io/schedule-optimizer/#writing-grid) | [複数回答のクロス集計](https://kohei20030510-source.github.io/schedule-optimizer/#survey-cross) | [測定不確かさの合成](https://kohei20030510-source.github.io/schedule-optimizer/#uncertainty) |
+
+関数や工学演習の折れ線グラフは［グラフをSVGで保存］で書き出せます。原稿用紙は印刷時に用紙部分だけを出力します。各ツールの上限や算出方法は上の分野別ガイドで確認してください。
+
+## これまでの分野別ツール48本
 
 | 塾の運営 | 英語・教材 | 数学演習 | 大学・工学 |
 | --- | --- | --- | --- |
@@ -135,7 +154,7 @@ S02,A,B,C
 
 プログラムと入力例の作成に生成AIを使用しています。収録している問題と入力例は動作確認や練習に使えるように作成しました。授業や採点で使う場合は、問題文・解答・配点の確認をお願いします。
 
-`tools/` に分野別の計算処理、`workshops/` に48本の詳細設定・記録・比較・練習機能、`studios/` に専用3本の画面と処理、`tests/` にテストがあります。Node.js 24 を用意し、`index.html` があるフォルダで次のコマンドを実行します。追加パッケージは不要です。
+`tools/` に分野別の計算処理、`workshops/` に80本の詳細設定・記録・比較・練習機能、`studios/` に専用3本の画面と処理、`tests/` にテストがあります。Node.js 24 を用意し、`index.html` があるフォルダで次のコマンドを実行します。追加パッケージは不要です。
 
 ```sh
 node scripts/build.js
@@ -158,4 +177,4 @@ python -m playwright install chromium
 python scripts/browser_check.py
 ```
 
-既存のChromiumを使う場合は、2行目を省き、3行目に `--chromium` と実行ファイルのパスを追加できます。テスト中は端末内で確認用サーバーが動きます。通常版と単体版の全51本で、入力例と作業の保存・再読込を試します。分野別の48本では案の比較や操作の取消、専用ツールでは個人別出力や印刷結果も確認します。
+既存のChromiumを使う場合は、2行目を省き、3行目に `--chromium` と実行ファイルのパスを追加できます。テスト中は端末内で確認用サーバーが動きます。通常版と単体版の全83本で、入力例と作業の保存・再読込を試します。分野別の80本では案の比較や操作の取消、専用ツールでは個人別出力や印刷結果も確認します。

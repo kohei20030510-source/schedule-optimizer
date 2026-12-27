@@ -21,10 +21,21 @@
     };
   }
 
+  // 入力と詳細設定をひとつの計算処理で扱うツールも、同じ保存・復元の仕組みを使う。
+  function integrated(tool, group) {
+    return attach({ ...tool, group }, {
+      fields: tool.advanced.map(field => ({ ...field, optional: true })),
+      summary: tool.description,
+      example: {},
+      refine: (_, result) => result,
+    });
+  }
+
   // 保存するのは入力値と抽選の初期値。計算結果は同じロジックで再構成する。
   function execute(tool, frame) {
     if (!frame.seed) return null;
-    const values = Object.fromEntries(Object.entries(frame.values).map(([k, v]) => [k, v.trim()]));
+    const values = Object.fromEntries(tool.fields.map(({ key, preserveWhitespace }) =>
+      [key, preserveWhitespace ? frame.values[key] : frame.values[key].trim()]));
     let state = frame.seed;
     function random() {
       state = state * 48271 % 2147483647;
@@ -194,7 +205,7 @@
     return { headers: ["変更項目", "残した案", "現在"], rows };
   }
 
-  const api = { Book, execute, attach, frame, newSeed, blankValues, restore, compare, grade, maxVariants };
+  const api = { Book, execute, attach, integrated, frame, newSeed, blankValues, restore, compare, grade, maxVariants };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.manabi.project = api;
 })();
