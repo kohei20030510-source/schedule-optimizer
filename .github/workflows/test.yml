@@ -1,0 +1,21 @@
+name: Manabi Tools
+on:
+  push:
+    branches: [manabi-tools]
+  pull_request:
+    branches: [manabi-tools]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test
+      - run: node scripts/build.js
+      - run: git diff --exit-code -- dist/manabi-tools.html

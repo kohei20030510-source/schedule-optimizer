@@ -1,0 +1,532 @@
+(function () {
+  "use strict";
+  const { icon, csv, plainText } = window.manabi;
+  const categories = {
+    all: "すべて", classroom: "塾の運営", study: "英語・教材", math: "数学演習", campus: "大学・工学",
+  };
+  const { classroom, operations, study, materials, math, campus } = window.manabi;
+  const sets = { classroom: classroom.concat(operations), study: study.concat(materials), math, campus };
+  const collections = Object.entries(sets).map(([group, items]) => items.map(tool => ({ ...tool, group })));
+  const featured = [
+    { id: "meetings", group: "classroom", title: "面談管理", keywords: "三者面談 希望調整 時間割 連絡 予約",
+      description: "複数の面談室で希望を調整し、確定した枠を残して再配置します。" },
+    { id: "analysis", group: "study", title: "テスト分析レポート", keywords: "集計 正答率 成績 分析 採点 テスト",
+      description: "答案をまとめて採点し、単元別の達成度と一人ずつの復習内容を確認します。" },
+    { id: "paper", group: "math", title: "数学テスト編集室", keywords: "ミックス 問題作成 配点 解説 生成 印刷",
+      description: "12分野から大問を組み合わせ、配点と解答欄を指定して印刷します。" },
+  ].map(tool => ({ ...tool, studio: true }));
+  const drafts = new Map();
+  const tools = [...featured];
+  for (let i = 0; i < Math.max(...collections.map(group => group.length)); i++) {
+    for (const collection of collections) if (collection[i]) tools.push(collection[i]);
+  }
+  const byId = new Map(tools.map(tool => [tool.id, tool]));
+  const $ = id => document.getElementById(id);
+  const brand = "まなびの道具箱";
+  const storeKey = "manabi-favorites-v1";
+  let currentTool;
+  let activeGroup = "all";
+  let favoritesOnly = false;
+  let lastList = "";
+  let lastScroll = 0;
+  let noticeTimer;
+
+  function element(tag, className = "", text = "") {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = text;
+    return el;
+  }
+
+  function button(label, className, onClick) {
+    const control = element("button", className, label);
+    control.type = "button";
+    control.addEventListener("click", onClick);
+    return control;
+  }
+
+  function announce(message) {
+    clearTimeout(noticeTimer);
+    $("notice").textContent = message;
+    noticeTimer = setTimeout(() => { $("notice").textContent = ""; }, 3200);
+  }
+
+  function loadFavorites() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(storeKey) || "[]");
+      return new Set(ids.filter(id => byId.has(id)));
+    } catch {
+      return new Set();
+    }
+  }
+
+  const favorites = loadFavorites();
+  function favoriteButton(tool) {
+    const control = button("", "mark", () => {
+      if (favorites.has(tool.id)) favorites.delete(tool.id);
+      else favorites.add(tool.id);
+      try {
+        localStorage.setItem(storeKey, JSON.stringify([...favorites]));
+      } catch {
+        announce("このブラウザではお気に入りは画面を閉じるまで有効です。");
+      }
+      $("saved-count").textContent = favorites.size;
+      if (favoritesOnly && !currentTool) renderCards();
+      update();
+    });
+
+    function update() {
+      const saved = favorites.has(tool.id);
+      control.setAttribute("aria-pressed", saved);
+      control.title = tool.title + (saved ? "をお気に入りから外す" : "をお気に入りに追加");
+      control.setAttribute("aria-label", control.title);
+    }
+    control.append(icon("bookmark"));
+    update();
+    return control;
+  }
+
+  function badge(tool) {
+    const tile = element("span", "tile");
+    tile.append(icon(tool.id));
+    return tile;
+  }
+
+  function makeCard(tool) {
+    const card = element("div", "card " + tool.group);
+    const link = element("a");
+    link.href = "#" + tool.id;
+    const top = element("div", "category", tool.studio ? "保存・再編集" : categories[tool.group]);
+    top.prepend(badge(tool));
+    const title = element("h2", "", tool.title);
+    title.append(icon("arrow"));
+    link.append(top, title, element("p", "", tool.description));
+    card.append(link, favoriteButton(tool));
+    return card;
+  }
+
+  const normalize = str => str.normalize("NFKC").toLowerCase();
+  function renderCards() {
+    const query = favoritesOnly ? "" : $("query").value.trim();
+    const terms = normalize(query).split(/\s+/);
+    const selected = tools.filter(tool => {
+      if (favoritesOnly && !favorites.has(tool.id)) return false;
+      if (activeGroup !== "all" && tool.group !== activeGroup) return false;
+      const haystack = normalize([categories[tool.group], tool.title, tool.keywords, tool.description].join(" "));
+      return terms.every(term => haystack.includes(term));
+    });
+    $("search-info").hidden = !query;
+    $("match-count").textContent = `「${query}」の検索結果　${selected.length}件`;
+    const cards = $("cards");
+    $("featured").replaceChildren(...selected.filter(t => t.studio).map(makeCard));
+    cards.replaceChildren(...selected.filter(t => !t.studio).map(makeCard));
+    if (selected.length) return;
+    const empty = element("div", "empty");
+    empty.append(icon(favoritesOnly ? "bookmark" : "search"));
+    if (favoritesOnly && !favorites.size) {
+      empty.append(element("h2", "", "お気に入りはまだありません"),
+        element("p", "", "よく使うツールの右上にあるしおりを押すと、ここに表示されます。"));
+      const link = element("a", "btn", "一覧を見る");
+      link.href = "#home";
+      empty.append(link);
+    } else {
+      empty.append(element("h2", "", "該当するツールが見つかりませんでした"),
+        button("絞り込みを解除", "btn", () => {
+          $("query").value = "";
+          setGroup("all");
+        }));
+    }
+    cards.append(empty);
+  }
+
+  function setGroup(group) {
+    activeGroup = group;
+    for (const control of $("filters").children) {
+      control.setAttribute("aria-pressed", control.dataset.group === group);
+    }
+    renderCards();
+  }
+
+  function buildField(field) {
+    const block = element("div", "field");
+    const { key, type, label, hint, optional, options, rows, placeholder, min, max } = field;
+    const caption = element("label", "", label);
+    caption.htmlFor = "field-" + key;
+    if (optional) caption.append(element("span", "", "任意"));
+    const input = element(type === "select" || type === "textarea" ? type : "input");
+    if (input.tagName === "INPUT") input.type = type;
+    if (rows) input.rows = rows;
+    if (placeholder) input.placeholder = placeholder;
+    if (type === "number") input.step = field.step ?? "any";
+    if (min !== undefined) input.min = min;
+    if (max !== undefined) input.max = max;
+    if (options) for (const [value, text] of options) input.add(new Option(text, value));
+    input.required = !optional;
+    input.id = caption.htmlFor;
+    input.name = key;
+    input.autocomplete = "off";
+    block.append(caption, input);
+    if (hint) {
+      const help = element("p", "hint", hint);
+      help.id = "hint-" + key;
+      input.setAttribute("aria-describedby", help.id);
+      block.append(help);
+    }
+    return block;
+  }
+
+  function readFields() {
+    const values = {};
+    for (const field of currentTool.fields) {
+      const input = $("field-" + field.key);
+      const value = input.value.trim();
+      const limit = field.maxLength ?? 10000;
+      let message;
+      if (input.validity.badInput) message = "正しい形式で入力してください。";
+      else if (input.required && !value) message = "入力してください。";
+      else if (input.value.length > limit) {
+        message = `入力の上限は${limit.toLocaleString("ja-JP")}文字です。内容を短くしてください。`;
+      }
+      else if (input.validity.rangeOverflow || input.validity.rangeUnderflow) {
+        message = `${field.min}～${field.max}の範囲で入力してください。`;
+      } else if (!input.validity.valid) {
+        message = field.step === 1 ? "整数で入力してください。" : "入力内容を確認してください。";
+      }
+      if (message) {
+        input.setAttribute("aria-invalid", "true");
+        input.focus();
+        throw new Error("「" + field.label + "」の入力欄　" + message);
+      }
+      values[field.key] = value;
+    }
+    return values;
+  }
+
+  function save(filename, data, type) {
+    const link = element("a");
+    link.href = URL.createObjectURL(new Blob([data], { type }));
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  }
+
+  function download(table, index) {
+    save(`${currentTool.id}-${index + 1}.csv`, csv(table), "text/csv;charset=utf-8");
+  }
+
+  function backup(id, data) {
+    const payload = JSON.stringify({ app: "manabi-tools", id, version: 1, data }, null, 2);
+    save(`manabi-${id}.json`, payload, "application/json;charset=utf-8");
+  }
+
+  function restore(id, read) {
+    const picker = element("input");
+    picker.type = "file";
+    picker.accept = ".json,application/json";
+    picker.onchange = async () => {
+      const file = picker.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 5000000) throw new Error("5 MB以内の保存ファイルを選んでください。");
+        const payload = JSON.parse(await file.text());
+        if (payload?.app !== "manabi-tools" || payload.id !== id || payload.version !== 1 || !payload.data) {
+          throw new Error("このツールで保存したファイルを選んでください。");
+        }
+        if (currentTool?.id !== id) return;
+        read(payload.data);
+      } catch (error) {
+        announce(error instanceof SyntaxError ? "JSON形式の保存ファイルを選んでください。" : error.message);
+      }
+    };
+    picker.click();
+  }
+
+  const ui = { el: element, btn: button, icon, announce, save, csv, backup, restore };
+
+  function resultTable(table, index) {
+    const section = element("section", "sheet");
+    const top = element("div", "row");
+    const save = button("CSV保存", "bare", () => download(table, index));
+    save.prepend(icon("csv"));
+    if (table.title) top.append(element("h4", "", table.title));
+    save.setAttribute("aria-label", (table.title || currentTool.title) + "をCSV保存");
+    top.append(save);
+    const wrap = element("div", "table-scroll");
+    const grid = element("table");
+    const head = grid.createTHead().insertRow();
+    for (const heading of table.headers) {
+      const cell = element("th", "", heading);
+      cell.scope = "col";
+      head.append(cell);
+    }
+    const body = grid.createTBody();
+    for (const row of table.rows) {
+      const tr = body.insertRow();
+      for (const cell of row) tr.insertCell().textContent = cell;
+    }
+    wrap.append(grid);
+    section.append(top, wrap);
+    return section;
+  }
+
+  async function copyResult(data, details) {
+    const first = $("result").firstChild;
+    const showAnswers = details.open;
+    const text = plainText(data, showAnswers);
+    try {
+      await navigator.clipboard.writeText(text);
+      announce("結果をコピーしました。");
+    } catch {
+      if (first !== $("result").firstChild || showAnswers !== details.open) return;
+      const box = element("textarea", "manual-copy");
+      box.value = text;
+      box.readOnly = true;
+      box.setAttribute("aria-label", "コピー用のテキスト");
+      $("result").querySelector(".manual-copy")?.remove();
+      $("result").prepend(box);
+      box.select();
+      announce("選択したテキストを手動でコピーしてください。");
+    }
+  }
+
+  function resultText(text, splitQuestions) {
+    const body = element("div", "body-text");
+    if (splitQuestions) {
+      // Keep a short question or its solution together when printing.
+      const blocks = text.split(/\n\n(?=問\d+)/);
+      if (blocks.length <= 6) body.classList.add("spacious");
+      for (const block of blocks) body.append(element("p", "question", block));
+    } else {
+      body.textContent = text;
+    }
+    return body;
+  }
+
+  function scatter({ points, line }) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 550 280");
+    svg.setAttribute("class", "scatter");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "実測値を丸、回帰直線を実線で示した散布図。値は下の表に記載。");
+    const add = (tag, attrs, text = "") => {
+      const node = document.createElementNS(svg.namespaceURI, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      node.textContent = text;
+      svg.append(node);
+    };
+    const [left, right] = line.map(point => point[0]);
+    const heights = [...points, ...line].map(point => point[1]);
+    const min = Math.min(...heights);
+    const max = Math.max(...heights);
+    const bottom = min === max ? min - 1 : min;
+    const top = min === max ? max + 1 : max;
+    const x = v => 90 + (v - left) / (right - left) * 410;
+    const y = v => 230 - (v - bottom) / (top - bottom) * 205;
+    const tick = n => Number(n.toPrecision(4)).toString();
+    for (let i = 0; i <= 4; i++) {
+      const px = 90 + i * 410 / 4;
+      const py = 230 - i * 205 / 4;
+      add("path", { d: `M90 ${py}H500 M${px} 25V230`, stroke: "#d8e2df" });
+      add("text", { x: px, y: 254, "text-anchor": "middle" }, tick(left + (right - left) * i / 4));
+      add("text", { x: 78, y: py + 4, "text-anchor": "end" }, tick(bottom + (top - bottom) * i / 4));
+    }
+    add("text", { x: 521, y: 234 }, "x");
+    add("text", { x: 86, y: 13 }, "y");
+    add("path", { d: `M90 ${y(line[0][1])}L500 ${y(line[1][1])}`, stroke: "#bf6420", "stroke-width": 2.5 });
+    for (const [a, b] of points) add("circle", { cx: x(a), cy: y(b), r: 4.4, fill: "#166754", stroke: "#fff" });
+    const figure = element("figure", "plot");
+    figure.append(svg, element("figcaption", "hint", "丸は実測値、実線は回帰直線を表します。"));
+    return figure;
+  }
+
+  function showResult(data) {
+    const result = $("result");
+    result.replaceChildren();
+    $("actions").hidden = false;
+    if (data.title) result.append(element("h3", "", data.title));
+    if (data.answers) {
+      const line = element("div", "print-only student", "日付　　　月　　　日　　　　　氏名");
+      line.append(element("span"));
+      result.append(line);
+    }
+    if (data.metrics) {
+      const metrics = element("dl", "metrics");
+      for (const [label, value] of data.metrics) {
+        const item = element("div");
+        item.append(element("dt", "", label), element("dd", "", value));
+        metrics.append(item);
+      }
+      result.append(metrics);
+    }
+    if (data.text) result.append(resultText(data.text, currentTool.group === "math"));
+    if (data.plot) result.append(scatter(data.plot));
+    if (data.tables) result.append(...data.tables.map(resultTable));
+    if (data.note) result.append(element("p", "note", data.note));
+    const details = element("details");
+    if (data.answers) {
+      const toggle = element("summary", "", "解答を表示");
+      const label = currentTool.group === "math" ? data.title + "　解答" : "解答";
+      details.append(toggle, element("h3", "print-only", label), resultText(data.answers, currentTool.group === "math"));
+      details.ontoggle = () => {
+        toggle.textContent = details.open ? "解答を閉じる" : "解答を表示";
+        result.querySelector(".manual-copy")?.remove();
+      };
+      result.append(details, element("p", "hint screen", "解答を開くと、コピーと印刷に解答も含まれます。"));
+    }
+    $("copy").onclick = () => copyResult(data, details);
+  }
+
+  function clearResult(message) {
+    $("result").replaceChildren(element("p", "empty", message));
+    $("actions").hidden = true;
+    $("copy").onclick = null;
+    $("error").hidden = true;
+    $("error").textContent = "";
+  }
+
+  function calculate(interactive) {
+    $("error").hidden = true;
+    try {
+      showResult(currentTool.run(readFields()));
+      if (interactive) {
+        if (window.matchMedia("(max-width: 800px)").matches) $("output").scrollIntoView();
+        $("result").focus({ preventScroll: true });
+        announce("結果を更新しました。");
+      }
+    } catch (error) {
+      clearResult("入力内容を修正してから、もう一度お試しください。");
+      $("error").textContent = error.message;
+      $("error").hidden = false;
+      $("error").scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function fillForm(sample) {
+    for (const field of currentTool.fields) {
+      const input = $("field-" + field.key);
+      input.removeAttribute("aria-invalid");
+      input.value = sample ? currentTool.example[field.key] : field.initial ?? field.options?.[0][0] ?? "";
+    }
+    if (sample) calculate(false);
+    else clearResult("入力を終えたら「" + currentTool.action + "」を押してください。");
+  }
+
+  function openTool(tool) {
+    $("back").href = favoritesOnly ? "#saved" : "#home";
+    $("back").lastElementChild.textContent = favoritesOnly ? "お気に入りに戻る" : "一覧に戻る";
+    const head = $("tool-head");
+    head.className = "row " + tool.group;
+    const text = element("div");
+    const heading = element("h1", "", tool.title);
+    heading.tabIndex = -1;
+    text.append(element("div", "category", categories[tool.group]), heading,
+      element("p", "", tool.description));
+    head.replaceChildren(badge(tool), text, favoriteButton(tool));
+    $("studio-area").hidden = !tool.studio;
+    $("simple").hidden = !!tool.studio;
+    if (tool.studio) {
+      if (!drafts.has(tool.id)) {
+        const root = element("div", "studio " + tool.id);
+        root.id = "studio";
+        $("studio-area").replaceChildren(root);
+        window.manabi[tool.id](root, ui);
+        drafts.set(tool.id, root);
+      } else {
+        $("studio-area").replaceChildren(drafts.get(tool.id));
+      }
+      heading.focus({ preventScroll: true });
+      return;
+    }
+    $("fields").replaceChildren(...tool.fields.map(buildField));
+    $("run").replaceChildren(tool.action, icon("arrow"));
+    fillForm(true);
+    heading.focus({ preventScroll: true });
+  }
+
+  function route() {
+    const hash = location.hash.slice(1);
+    const tool = byId.get(hash);
+    const returning = currentTool && !tool ? currentTool.id : "";
+    if (!currentTool && tool) lastScroll = window.scrollY;
+    $("studio-area").replaceChildren();
+    $("fields").replaceChildren();
+    clearResult("");
+    currentTool = tool;
+    $("workspace").hidden = !tool;
+    $("catalog").hidden = !!tool;
+    $("notice").textContent = "";
+    $("saved").classList.toggle("active", hash === "saved");
+    if (tool) {
+      document.title = tool.title + " | " + brand;
+      openTool(tool);
+      window.scrollTo(0, 0);
+      return;
+    }
+    $("tool-head").replaceChildren();
+    favoritesOnly = hash === "saved";
+    document.title = favoritesOnly ? "お気に入り | " + brand : brand + " | 授業と自習の便利ツール";
+    document.querySelector(".hero").hidden = favoritesOnly;
+    $("favorites-head").hidden = !favoritesOnly;
+    const list = favoritesOnly ? "saved" : "home";
+    if (lastList !== list) {
+      activeGroup = "all";
+      $("query").value = "";
+      lastScroll = 0;
+    }
+    lastList = list;
+    setGroup(activeGroup);
+    if (returning) $("catalog").querySelector(`a[href="#${returning}"]`)?.focus({ preventScroll: true });
+    window.scrollTo(0, returning ? lastScroll : 0);
+  }
+
+  for (const holder of document.querySelectorAll("[data-icon]")) holder.replaceWith(icon(holder.dataset.icon));
+  for (const [key, label] of Object.entries(categories)) {
+    const filter = button(label, "filter", () => setGroup(key));
+    filter.dataset.group = key;
+    filter.prepend(icon(key));
+    $("filters").append(filter);
+  }
+  $("saved-count").textContent = favorites.size;
+  $("help").onclick = () => $("guide").showModal();
+  $("discard").onclick = () => {
+    if (!window.confirm("このタブの全ツールの入力・採点結果・作業履歴を消去しますか？ お気に入りと保存したファイル、クリップボードの内容は残ります。")) return;
+    $("guide").close();
+    drafts.clear();
+    $("query").value = "";
+    lastScroll = 0;
+    lastList = "";
+    history.replaceState(null, "", "#home");
+    route();
+    announce("このタブの作業内容を消去しました。");
+  };
+  for (const close of document.querySelectorAll(".close")) close.onclick = () => $("guide").close();
+  $("query").oninput = renderCards;
+  $("clear-search").onclick = () => {
+    $("query").value = "";
+    renderCards();
+    $("query").focus();
+  };
+  document.addEventListener("keydown", event => {
+    if (event.key === "/" && !currentTool && !favoritesOnly && !$("guide").open && event.target !== $("query")
+        && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      event.preventDefault();
+      $("query").focus();
+    }
+  });
+  $("editor").oninput = event => {
+    event.target.removeAttribute("aria-invalid");
+    clearResult("入力内容が変わりました。「" + currentTool.action + "」で結果を更新できます。");
+  };
+  $("editor").onsubmit = event => {
+    event.preventDefault();
+    calculate(true);
+  };
+  $("sample").onclick = () => fillForm(true);
+  $("reset").onclick = () => fillForm(false);
+  $("print").onclick = () => window.print();
+  history.scrollRestoration = "manual";
+  window.addEventListener("hashchange", route);
+  route();
+})();

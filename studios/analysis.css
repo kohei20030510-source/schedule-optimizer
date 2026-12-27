@@ -1,0 +1,103 @@
+.analysis .analysis-actions { margin-bottom: 16px; scroll-margin-top: 12px; }
+.analysis .action-line, .analysis .report-heading { flex-wrap: wrap; }
+.analysis .action-line .toolbar { min-width: 0; max-width: 100%; }
+.analysis .view-label { display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; }
+.analysis select.report-select { width: auto; min-width: 0; max-width: 100%; background: white; }
+.analysis .sample-badge { color: #795718; background: #ffefc5; padding: 3px 10px; border-radius: 6px; font-size: 13px; }
+.analysis .analysis-actions .hint { margin-top: 10px; }
+.analysis .input-grid, .analysis .analysis-charts, .analysis .report-pages { display: grid; gap: 16px; }
+.analysis .report-pages { grid-template-columns: minmax(0, 1fr); }
+.analysis .input-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); margin: 18px 0 8px; }
+.analysis .data-field { font-weight: 600; }
+.analysis .data-field textarea {
+  display: block;
+  margin: 8px 0;
+  line-height: 1.6;
+  font-family: ui-monospace, monospace;
+  resize: vertical;
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 4;
+}
+.analysis .data-field .hint { display: block; font-weight: 400; }
+.analysis .analysis-editor .toolbar { margin-top: 16px; }
+.analysis .btn.primary { margin: 0; width: auto; padding-inline: 30px; }
+.analysis .report-heading { margin-bottom: 13px; }
+.analysis .report-heading h2 { overflow-wrap: anywhere; }
+.analysis .report-heading .hint { margin-top: 0; }
+.analysis .report-heading .bare { color: var(--green); font-size: 13px; padding: 2px 0; }
+.analysis .score-summary .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.analysis .metrics > div { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.analysis .metrics > div:first-child { background: var(--green); }
+.analysis .metrics > div:first-child :is(dt,dd) { color: white; }
+.analysis .analysis-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.analysis .analysis-charts .panel { min-width: 0; }
+.analysis .distribution {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-block: 16px 10px;
+  padding-inline: 4px;
+}
+.analysis .distribution div { display: grid; gap: 6px; justify-items: center; font-size: 13px; color: var(--secondary); }
+.analysis .distribution strong { color: var(--ink); }
+.analysis .distribution .column, .analysis .unit-score .stripe {
+  display: block;
+  stroke: none;
+  fill: #158164;
+  background: #e8f2eb;
+  border-radius: 5px;
+}
+.analysis .distribution .column { width: min(64%, 54px); height: 118px; }
+.analysis .distribution div:nth-child(-n+2) .column { fill: #cf863e; background: #fbf1df; }
+.analysis .unit-score + .unit-score { margin-top: 13px; }
+.analysis .unit-score .row { font-size: 14px; gap: 8px; font-variant-numeric: tabular-nums; }
+.analysis .unit-score .row > span:first-child { overflow-wrap: anywhere; }
+.analysis .unit-score .unit-total { margin-left: auto; font-size: 13px; color: var(--secondary); text-align: right; flex: none; }
+.analysis .unit-score strong { color: var(--green); min-width: 4em; text-align: right; }
+.analysis .unit-score .stripe { width: 100%; height: 9px; margin-top: 5px; }
+.analysis .revision-list { padding-left: 1.6em; font-size: 14px; margin: 13px 0 0; overflow-wrap: anywhere; }
+.analysis .revision-list li::marker { color: var(--green); font-weight: 600; }
+.analysis .revision-list li + li { margin-top: 10px; }
+.analysis .revision-list li > div { color: var(--secondary); }
+.analysis .person-link { color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.analysis td, .analysis th { overflow-wrap: anywhere; }
+.analysis .good { color: var(--green); }
+.analysis .revise { color: #93450e; background: #fff4e4; font-weight: 600; }
+@media screen and (max-width: 850px) {
+  .analysis .input-grid, .analysis .analysis-charts { grid-template-columns: minmax(0, 1fr); }
+  .analysis .score-summary .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 555px) {
+  .analysis .panel { padding: 14px; }
+  .analysis .action-line .toolbar { gap: 8px; }
+  .analysis .view-label { flex: 1 1 100%; }
+  .analysis .btn { padding: 9px 10px; font-size: 13px; }
+  .analysis .score-summary .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .analysis .score-summary .metrics div { padding: 10px 12px; }
+  .analysis .score-summary .metrics div:first-child { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; }
+  .analysis .score-summary .metrics dd { font-size: 18px; }
+  .analysis .unit-score .row { flex-wrap: wrap; row-gap: 0; }
+  .analysis .distribution div { font-size: 12px; }
+}
+@media print {
+  .analysis .screen { display: none !important; }
+  .analysis .report-pages, .analysis .analysis-charts { display: block; }
+  .analysis.studio .panel { padding: 0; margin: 0 0 11pt; box-shadow: none; border: none; }
+  .analysis .report-heading { margin-bottom: 6pt; break-after: avoid; }
+  .analysis.studio .panel h2 { font-size: 12pt; }
+  .analysis .score-summary .metrics { gap: 4pt; }
+  .analysis .score-summary .metrics div { padding: 4pt 6pt; background: white; }
+  .analysis .metrics > div:first-child :is(dt,dd), .analysis .hint, .analysis .person-link { color: #111; text-decoration: none; }
+  .analysis .hint, .analysis .unit-score .row, .analysis .unit-score .unit-total, .analysis .revision-list { font-size: 9pt; }
+  .analysis .distribution { margin: 5pt 0 0; break-inside: avoid; }
+  .analysis .distribution div { gap: 2pt; }
+  .analysis .distribution .column { height: 42pt; }
+  .analysis .unit-score { break-inside: avoid; }
+  .analysis .unit-score .stripe { height: 4pt; margin-top: 1pt; }
+  .analysis .unit-score + .unit-score, .analysis .revision-list li + li { margin-top: 4pt; }
+  .analysis .revision-list { margin-top: 5pt; }
+  .analysis .revision-list li { break-inside: avoid; }
+  .analysis .class-scores { break-inside: avoid; }
+  .analysis table { font-size: 9pt; }
+  .analysis td, .analysis th { padding: 4pt; }
+}

@@ -1,0 +1,42 @@
+.meetings .meeting-editor { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+.meetings .meeting-editor label { display: block; margin-block: 15px; font-weight: 600; }
+.meetings :is(input, textarea) { margin-top: 5px; }
+.meetings .meeting-editor .hint { display: block; font-weight: 400; }
+.meetings .toolbar { gap: 12px; }
+.meetings .tools { margin-bottom: 18px; }
+.meetings .tools .btn:nth-of-type(4) { margin-left: auto; }
+.meetings .toolbar .primary { margin: 0; width: fit-content; min-height: 43px; }
+.meetings .metrics { gap: 12px; }
+.meetings .metrics > div { background: white; border: 1px solid var(--border); padding: 14px 19px; }
+.meetings .metrics dd { font-size: 23px; }
+.meetings .metrics .attention { background: #fff5e2; border-color: #e9d5af; }
+.meetings .metrics .attention dd { color: #924817; }
+.meetings .tabs { margin: 20px 0 10px; gap: 8px; }
+.meetings .tabs .bare { padding: 9px 16px; border-radius: 10px; text-decoration: none; }
+.meetings .tabs [aria-pressed=true] { color: var(--green); background: #dceddf; }
+.meetings .panel > * + * { margin-top: 14px; }
+.meetings .table-scroll td { min-width: 6em; }
+.meetings .table-scroll table { font-size: 14px; }
+.meetings tr:hover { background: #fbfaf2; }
+.meetings .booked { font-weight: 700; color: var(--green); }
+.meetings .vacant { color: var(--secondary); }
+.meetings td select { min-width: 240px; }
+.meetings .toolbar > select { max-width: 206px; }
+.meetings .meeting-output .letter { white-space: pre-wrap; line-height: 2; }
+.meetings .hint { margin-top: 10px; }
+@media (max-width:800px) {
+  .meetings .meeting-editor { grid-template-columns: minmax(0, 1fr); }
+  .meetings .toolbar { gap: 8px; }
+  .meetings .toolbar .btn { padding: 9px; font-size: 13px; }
+  .meetings .metrics { gap: 6px; }
+  .meetings .metrics > div { flex-basis: 110px; padding: 8px 10px; }
+  .meetings .metrics dd { font-size: 18px; }
+  .meetings .tools .btn:nth-of-type(4) { margin-left: 0; }
+  .meetings .tabs .bare { font-size: 13px; padding: 7px; }
+}
+@media print {
+  .meetings .meeting-editor { display: none; }
+  .meetings .table-scroll table { font-size: 10pt; }
+  .meetings .table-scroll td { min-width: unset; }
+  .meetings h2 { margin-bottom: 10pt; }
+}

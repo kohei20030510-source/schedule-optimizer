@@ -1,0 +1,46 @@
+#featured:not(:empty) {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px;
+  margin: 0 0 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+}
+#featured .card { background: linear-gradient(125deg, #fff 40%, var(--tint)); border-color: color-mix(in srgb, var(--accent) 25%, #fff); }
+#featured .category { font-size: 12px; }
+#featured .tile { background: var(--accent); color: white; }
+#featured .card h2 { font-size: 19px; margin-top: 12px; }
+#featured .mark { color: var(--accent); }
+#featured .card h2 svg { color: var(--accent); }
+.studio { overflow-wrap: anywhere; }
+.studio .panel { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: #fff; padding: 20px; }
+.studio .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.studio .warning { color: #932e20; background: #fff2ec; padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+.studio h2 { font-size: 18px; }
+.studio h3 { font-size: 16px; }
+.studio label { font-size: 14px; }
+.studio :is(input:not([type=checkbox],[type=radio]), textarea, select) {
+  display: block; font-size: 16px; width: 100%; min-width: 0; padding: 8px 10px;
+  background: #fff; border: 1px solid #c5d3cb; border-radius: 8px; line-height: 1.55;
+}
+.studio textarea { resize: vertical; }
+.studio :is(input[type=checkbox],input[type=radio]) { accent-color: var(--green); }
+.studio :disabled { opacity: .55; cursor: not-allowed; }
+.plot { margin: 0; text-align: center; break-inside: avoid; }
+.scatter { width: 100%; height: auto; stroke-width: 1; }
+.scatter text { fill: var(--secondary); stroke: none; font-size: 13px; }
+@media (max-width: 860px) {
+  #featured:not(:empty) { gap: 12px; }
+  #featured .card h2 { font-size: 16px; }
+  #featured .card p { font-size: 13px; }
+}
+@media (max-width: 720px) {
+  #featured:not(:empty) { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: 16px; margin-bottom: 16px; }
+  #featured .card a { padding: 13px 45px 13px 69px; }
+  #featured .category { font-size: 0; }
+  #featured .tile { position: absolute; top: 16px; left: 15px; }
+  #featured .card h2 { margin: 0 0 3px; }
+  #featured .mark { top: 6px; right: 6px; }
+  #featured .card h2 svg { display: none; }
+  .studio .panel { padding: 14px; }
+}
+@media print {
+  .studio .panel { padding: 0; border: none; }
+  .scatter { max-height: 75mm; }
+}
