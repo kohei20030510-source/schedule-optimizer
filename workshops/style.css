@@ -1,0 +1,77 @@
+#project-bar { margin-bottom: 20px; }
+.work-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.work-actions > :is(.btn, .bare) { font-size: 14px; min-height: 40px; }
+.work-actions .btn, .work-panel .btn { padding: 8px 13px; }
+.work-actions .done { background: var(--green); border-color: var(--green); color: white; }
+.work-main .bare { padding-inline: 6px; }
+.work-main :disabled, .work-panel :disabled { opacity: .52; cursor: not-allowed; }
+.work-actions :is(input:not([type=checkbox]), select), .work-panel textarea, .row-filter input {
+  border: 1px solid #c7d3ce; background: white; border-radius: 9px; font-size: 16px;
+  padding: 7px 11px; max-width: 100%; height: 41px; min-width: 0;
+}
+#work-name { flex: 1 1 155px; }
+#work-status { margin-right: auto; font-size: 13px; color: var(--green); background: #e6f3eb; border-radius: 6px; padding: 4px 9px; }
+#project-bar > .hint { font-size: 12px; }
+#compare-area { margin-top: 12px; }
+#variant { min-width: min(100%, 170px); }
+#changes .table-scroll { max-height: 25rem; background: white; }
+#changes table { table-layout: fixed; }
+#changes :is(td, th) { overflow-wrap: anywhere; vertical-align: top; }
+#delete-variant { color: #8f3217; margin-left: auto; }
+.input-title { margin-bottom: 5px; }
+.input-title label { margin: 0; }
+.input-title button.bare { flex: none; padding: 2px 0; font-size: 12px; color: var(--green); }
+.advanced-head { border-top: 1px solid var(--border); margin: 20px 0 12px; padding-top: 14px; }
+.advanced-head h2 { font-size: 17px; }
+.advanced-head .bare { font-size: 13px; color: var(--green); }
+#simple #editor, #simple #output { min-width: 0; }
+#work-widgets:not(:empty) { display: grid; gap: 12px; margin-bottom: 18px; }
+.work-panel { padding: 16px; background: #f3f8f5; border: 1px solid #d8e7df; border-radius: 12px; overflow-wrap: anywhere; }
+.work-panel strong { font-size: 15px; }
+.work-panel .work-actions > .bare:last-child { margin-left: auto; color: var(--green); }
+.checklist { display: grid; gap: 4px; max-height: 164px; overflow-y: auto; margin-top: 5px; }
+.check-line { display: flex; align-items: baseline; gap: 8px; font-size: 14px; cursor: pointer; }
+.check-line input { flex: none; accent-color: var(--green); margin: 0; width: 16px; height: 16px; align-self: flex-start; margin-top: 4px; }
+.check-line input:checked + span { text-decoration: line-through; color: var(--secondary); }
+.practice-area { margin-top: 10px; border-top: 1px solid #c7d9ce; padding-top: 10px; }
+.practice-question { white-space: pre-wrap; margin-top: 10px; font-weight: 600; font-size: 16px; }
+.work-panel textarea { width: 100%; height: auto; margin: 10px 0; display: block; resize: vertical; }
+.practice-answer { border-left: 3px solid var(--green); background: #fff; padding: 12px; white-space: pre-line; font-size: 14px; }
+.practice-answer .work-actions { margin-top: 10px; gap: 8px; }
+.practice-answer input { width: 6em; }
+.practice-summary { border-top: 1px solid #dce4df; margin-top: 12px; padding-top: 4px; }
+.work-bars { margin: 0; font-variant-numeric: tabular-nums; }
+.work-bars figcaption { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.work-bars > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(24px, 2fr) minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 5px; font-size: 13px; break-inside: avoid; }
+.work-bars span:last-child { text-align: right; }
+.work-bars progress { appearance: none; height: 10px; width: 100%; accent-color: var(--green); border: none; border-radius: 3px; background: #e5eee9; overflow: hidden; }
+.work-bars progress::-webkit-progress-bar { background: #e5eee9; }
+.work-bars progress::-webkit-progress-value { background-color: #167a63; }
+.row-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--secondary); margin-block: 5px 8px; }
+.row-filter input { height: 36px; width: min(100%, 225px); }
+.note { white-space: pre-line; }
+@media (max-width: 640px) {
+  .work-main, .work-panel .work-actions { gap: 7px; }
+  .work-actions > :is(.btn, .bare), .work-panel .btn { padding: 7px; font-size: 13px; min-height: 38px; }
+  .work-main { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .work-main :is(.bare, .btn) { padding-inline: 1px; }
+  .work-main #work-name { grid-column: span 3; }
+  #work-status { margin-right: 0; text-align: center; padding-inline: 0; }
+  #save-work { grid-column: span 2; }
+  .work-panel { padding: 10px; }
+  #project-bar { margin-bottom: 12px; }
+  .work-actions .bare { text-align: left; }
+}
+@media print {
+  #result .writing-line { display: block; margin-left: 2em; height: 21pt; border-bottom: .65pt dashed #9ba8a1; }
+  .work-bars { print-color-adjust: exact; }
+  .work-bars > div { font-size: 9pt; }
+  .work-bars figcaption { break-after: avoid; }
+  .metrics { flex-wrap: wrap; }
+  .metrics div { flex-basis: 85pt; padding: 5pt; }
+  .metrics :is(dt, dd) { font-size: 10pt; }
+  #result .body-text.spacious .question:has(.writing-line) { min-height: 0; margin-bottom: 16pt; }
+  #result .sheet { break-inside: avoid; }
+  #result .sheet h4 { break-after: avoid; }
+  #result :is(td, th) { overflow-wrap: anywhere; padding: 4pt; }
+}

@@ -26,10 +26,10 @@
     return [left, right];
   }
 
-  function shuffled(values) {
+  function shuffled(values, random) {
     const result = [...values];
     for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(random() * (i + 1));
       [result[i], result[j]] = [result[j], result[i]];
     }
     return result;
@@ -39,7 +39,7 @@
     return values.map((value, index) => `${index + 1}. ${value}`).join("\n");
   }
 
-  function vocabulary({ pairs, direction, count }) {
+  function vocabulary({ pairs, direction, count }, random = Math.random) {
     if (!["en-ja", "ja-en"].includes(direction)) throw new Error("出題の向きを選んでください。");
     const prompts = new Map();
     lines(pairs, 500).forEach((line, index) => {
@@ -49,7 +49,7 @@
       prompts.get(prompt).add(answer);
     });
     const size = count ? integer(count, "出題数", 1, prompts.size) : prompts.size;
-    const selected = shuffled(prompts).slice(0, size);
+    const selected = shuffled(prompts, random).slice(0, size);
     const target = direction === "en-ja" ? "日本語" : "英語";
     return {
       title: `英単語テスト（全${size}問）`,
@@ -89,7 +89,7 @@
     };
   }
 
-  function cloze({ passage, every, bank }) {
+  function cloze({ passage, every, bank }, random = Math.random) {
     if (!["yes", "no"].includes(bank)) throw new Error("語群の有無を選んでください。");
     const answers = [];
     function blank(answer) {
@@ -112,11 +112,11 @@
         throw new Error("解答にする語句を、同じ行で半角の [ ] で囲んでください。");
       }
     }
-    if (bank === "yes") text += `\n\n語群\n${shuffled(answers).join(" ／ ")}`;
+    if (bank === "yes") text += `\n\n語群\n${shuffled(answers, random).join(" ／ ")}`;
     return { title: "空欄に入る語句を書きましょう。", text, answers: numbered(answers) };
   }
 
-  function unscramble({ sentences }) {
+  function unscramble({ sentences }, random = Math.random) {
     const answers = [];
     const exercises = lines(sentences, 50).map((line, index) => {
       const punctuation = line.match(/[.?!]+$/)?.[0] ?? "";
@@ -126,7 +126,7 @@
         throw new Error(`${index + 1}件目を、異なる語句を含む2〜30個のまとまりに分けてください。`);
       }
       answers.push(chunks.join(" ") + punctuation);
-      const mixed = shuffled(chunks);
+      const mixed = shuffled(chunks, random);
       // 同じ語句が複数ある場合も、出題順が正解順にならないようにする。
       if (mixed.every((chunk, i) => chunk === chunks[i])) mixed.push(mixed.shift());
       return `（ ${mixed.join(" / ")} ）${punctuation}\n\n　________________________________________________`;

@@ -112,7 +112,42 @@
     return lines.map(line => fold(line, utf8)).join("\r\n") + "\r\n";
   }
 
-  const calendar = { ics, message };
+
+  function escaped(text) {
+    return String(text).replace(/\\/g, "\\\\").replace(/\r\n?|\n/g, "\\n")
+      .replace(/[,;]/g, c => "\\" + c).replace(/[\x00-\x1f\x7f]/g, " ");
+  }
+
+  function scheduleICS(id, events, seed) {
+    if (!/^[a-z-]+$/.test(id) || !Number.isSafeInteger(seed) || !Array.isArray(events) ||
+        !events.length || events.length > 10000) throw new Error("カレンダーには1〜10,000件の予定を書き出せます。");
+    const stamp = utc(Date.now());
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Manabi Tools//Schedule//JA", "CALSCALE:GREGORIAN"];
+    for (const [i, { date, start, duration, title, description }] of events.entries()) {
+      const day = Date.parse(date + "T00:00:00Z");
+      const invalid = () => { throw new Error((i + 1) + "件目の予定の日時かタイトルを確認してください。"); };
+      if (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(day) ||
+          new Date(day).toISOString().slice(0, 10) !== date || !title) invalid();
+      lines.push("BEGIN:VEVENT", "UID:manabi-" + id + "-" + seed + "-" + i + "@manabi.invalid", "DTSTAMP:" + stamp);
+      if (start) {
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !Number.isInteger(duration) || duration < 1) invalid();
+        const [h, m] = start.split(":").map(Number);
+        const begin = day + (h * 60 + m - jstOffset) * minute;
+        const end = begin + duration * minute;
+        if (!(end < Date.UTC(10000, 0, 1))) invalid();
+        lines.push("DTSTART:" + utc(begin), "DTEND:" + utc(end));
+      } else {
+        lines.push("DTSTART;VALUE=DATE:" + date.replaceAll("-", ""), "DURATION:P1D");
+      }
+      lines.push("SUMMARY:" + escaped(title), "CLASS:PRIVATE");
+      if (description) lines.push("DESCRIPTION:" + escaped(description));
+      lines.push("END:VEVENT");
+    }
+    const utf8 = new TextEncoder();
+    return [...lines, "END:VCALENDAR"].map(line => fold(line, utf8)).join("\r\n") + "\r\n";
+  }
+
+  const calendar = { ics, message, scheduleICS };
   if (node) module.exports = calendar;
   else window.manabi.calendar = calendar;
 })();

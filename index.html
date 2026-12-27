@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="studios/meetings.css">
   <link rel="stylesheet" href="studios/analysis.css">
   <link rel="stylesheet" href="studios/paper.css">
+  <link rel="stylesheet" href="workshops/style.css">
 </head>
 <body>
   <header class="site-head">
@@ -30,7 +31,7 @@
       <section class="hero">
         <div class="intro">
           <h1>授業と自習の<span>便利ツール</span></h1>
-          <p>面談の調整から問題作成、実験データの整理まで。<br class="mobile">ブラウザで使える全51種。</p>
+          <p>面談の調整から問題作成、実験データの整理まで。<br class="mobile">作業を保存して再開できる全51種。</p>
           <label class="finder">
             <span data-icon="search"></span>
             <input type="search" id="query" aria-label="ツールを検索" placeholder="ツールを検索（例：面談、確率、英単語）" autocomplete="off" spellcheck="false" maxlength="100">
@@ -55,6 +56,30 @@
       <a href="#home" class="back" id="back"><span data-icon="back"></span><span>一覧に戻る</span></a>
       <div id="tool-head" class="row"></div>
       <div id="studio-area" hidden></div>
+      <div id="project-bar" class="screen" hidden>
+        <div class="work-actions work-main">
+          <input type="text" id="work-name" aria-label="作業名" maxlength="60" placeholder="作業名を入力（任意）" autocomplete="off">
+          <span id="work-status"></span>
+          <button class="bare" id="undo" type="button">元に戻す</button>
+          <button class="bare" id="redo" type="button">やり直す</button>
+          <button class="btn" id="pin" type="button">案を残す</button>
+          <button class="btn" id="variants" type="button" aria-controls="compare-area">案の比較</button>
+          <button class="btn" id="new-work" type="button">新規</button>
+          <button class="btn" id="load-work" type="button">読込</button>
+          <button class="btn done" id="save-work" type="button"><span data-icon="csv"></span>作業を保存</button>
+        </div>
+        <p class="hint">保存するJSONには、現在の入力・学習記録・残した案を含みます。共有するときは内容を確認してください。</p>
+        <section id="compare-area" class="work-panel" hidden>
+          <div class="work-actions">
+            <select id="variant" aria-label="残した案を選択"></select>
+            <button type="button" class="btn" id="compare-now">現在と比較</button>
+            <button type="button" class="btn" id="use-variant">この案を開く</button>
+            <button type="button" class="bare" id="delete-variant">案を削除</button>
+          </div>
+          <p class="hint">案は最大8件。表は同じ行番号で比較します。差分には入力した解答や教材も含まれるため、配布には使わないでください。</p>
+          <div id="changes"></div>
+        </section>
+      </div>
       <div id="simple" class="layout">
         <form id="editor" autocomplete="off" spellcheck="false" novalidate>
           <div class="row panel-head">
@@ -65,6 +90,8 @@
             </div>
           </div>
           <div id="fields"></div>
+          <div class="row advanced-head"><h2>詳細設定</h2><button id="clear-extra" type="button" class="bare">詳細を初期化</button></div>
+          <div id="advanced-fields"></div>
           <p id="error" role="alert" hidden></p>
           <button type="submit" id="run" class="btn primary"></button>
         </form>
@@ -76,6 +103,7 @@
               <button class="btn" type="button" id="print"><span data-icon="print"></span>印刷</button>
             </div>
           </div>
+          <div id="work-widgets" class="screen"></div>
           <div id="result" tabindex="-1"></div>
         </section>
       </div>
@@ -93,8 +121,9 @@
     <h3>1　使いたいツールを探す</h3>
     <p>分野を選ぶか、検索欄にキーワードを入力します。カードの右上にあるしおりを押すと、お気に入りに登録できます。</p>
     <h3>2　入力例を自分の内容に置き換える</h3>
-    <p>各ツールは架空の例を表示します。入力を変更したら、入力欄の下にあるボタンを押してください。通常のツールは画面を離れると入力が消えます。面談管理・テスト分析・数学テスト編集室では、このタブを開いている間は作業を保持します。再読み込みの前に保存してください。</p>
+    <p>各ツールは架空の例を表示します。入力を変更したら、入力欄の下にあるボタンを押してください。全ツールで同じタブ内の作業を保持します。再読み込みや終了の前に保存してください。分野別の48本は「案を残す」で比較用の結果を8件まで記録できます。「作業を保存」で案を含めて書き出し、次回は「読込」で再開できます。</p>
     <h3>3　結果を利用する</h3>
+    <p>「新規」は現在のツールの入力・案・履歴をまとめて消去します。「クリア」は案と履歴を残して入力欄を空にします。教材や測定値を入力するときは、複数行の欄にUTF-8のファイルをそのまま読み込めます。</p>
     <p>結果はコピーや印刷ができます。表はCSVで保存できます。解答を開くと解答もコピー・印刷に含まれ、印刷時は別のページから始まります。</p>
     <h3>データの扱い</h3>
     <p>ブラウザに自動保存するのはお気に入りのツールIDだけです。手動で書き出すファイルには入力内容が含まれます。ブラウザの設定によっては保存できません。氏名の代わりに記号を使い、出力したファイルやクリップボードの扱いにご注意ください。</p>
@@ -116,6 +145,13 @@
   <script src="studios/meetings.js"></script>
   <script src="studios/analysis.js"></script>
   <script src="studios/paper.js"></script>
+  <script src="workshops/project.js"></script>
+  <script src="workshops/classroom.js"></script>
+  <script src="workshops/study.js"></script>
+  <script src="workshops/math.js"></script>
+  <script src="workshops/campus.js"></script>
+  <script src="workshops/learning.js"></script>
+  <script src="workshops/workspace.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

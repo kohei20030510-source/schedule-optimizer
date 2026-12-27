@@ -160,6 +160,63 @@ def check(page, folder):
     assert not page.evaluate('Object.keys(localStorage).some(key => key !== "manabi-favorites-v1")')
 
 
+def check_work_copy(page, tool_id):
+    """表示上の結果と入力・進捗を、保存、編集、取消、復元の前後で照合する。"""
+    def activate(selector):
+        page.locator(selector).evaluate("button => button.click()")
+
+    def read_backup():
+        with page.expect_download() as item:
+            activate("#save-work")
+        return item.value.path().read_bytes()
+
+    def result_text():
+        return page.locator("#result").inner_text()
+
+    page.locator("#work-name").fill("条件 A")
+    if page.locator(".checklist input").count():
+        activate(".checklist label:first-child input")
+    if page.locator(".practice").count():
+        activate(".practice > .work-actions > button:first-child")
+        page.locator(".practice textarea").fill("途中式")
+        page.get_by_role("button", name="答え合わせ", exact=True).click()
+        page.get_by_role("button", name="要復習", exact=True).click()
+        page.locator(".practice textarea").fill("下書き")
+    activate("#pin")
+    saved = read_backup()
+    payload = json.loads(saved)
+    assert "#" + payload["id"] == tool_id
+    data = payload["data"]
+    assert data["variants"] == [data["current"]]
+    progress = data["current"]["progress"]
+    if page.locator(".practice").count():
+        assert progress["marks"][0]["response"] == "途中式"
+        assert progress["responses"]["1"] == "下書き"
+    if page.locator(".checklist input").count():
+        assert progress["done"] == [0]
+    text = result_text()
+    activate("#reset")
+    expect(page.locator("#actions")).to_be_hidden()
+    activate("#undo")
+    assert result_text() == text
+    activate("#redo")
+    expect(page.locator("#actions")).to_be_hidden()
+    activate("#use-variant")
+    assert result_text() == text
+    activate("#clear-extra")
+    activate("#run")
+    expect(page.locator("#error")).to_be_hidden()
+    activate("#compare-now")
+    expect(page.locator("#changes")).not_to_be_empty()
+    activate("#reset")
+    with page.expect_file_chooser() as picker:
+        activate("#load-work")
+    picker.value.set_files({"name": "test.json", "mimeType": "application/json", "buffer": saved})
+    expect(page.locator("#work-name")).to_have_value("条件 A")
+    assert read_backup() == saved, tool_id
+    assert result_text() == text, tool_id
+
+
 def check_examples(page):
     links = page.locator("#cards .card a")
     expect(links).to_have_count(48)
@@ -170,8 +227,46 @@ def check_examples(page):
         page.locator("#run").click()
         expect(page.locator("#copy")).to_be_visible()
         assert page.locator("#result").inner_text().strip(), tool_id
+        check_work_copy(page, tool_id)
         page.locator("#back").click()
         expect(page.locator("#catalog")).to_be_visible()
+
+
+def check_import_and_review(page):
+    def upload(data):
+        with page.expect_file_chooser() as choose:
+            page.locator("#fields .input-title button").first.click()
+        choose.value.set_files({"name": "data.csv", "mimeType": "text/csv", "buffer": data})
+
+    page.locator('#cards a[href="#regression"]').click()
+    page.locator("#new-work").click()
+    expect(page.locator("#undo")).to_be_disabled()
+    expect(page.locator("#variants")).to_be_disabled()
+    samples = "1,3\n2,5\n3,7\n4,9\n5,11\n6,13\n7,15\n8,17"
+    upload(samples.replace("\n", "\r\n").encode("utf-8-sig"))
+    expect(page.locator("#field-data")).to_have_value(samples)
+    page.locator("#run").click()
+    expect(page.locator("#error")).to_be_hidden()
+    upload(b"\x80\x81")
+    expect(page.locator("#notice")).to_contain_text("UTF-8")
+    expect(page.locator("#field-data")).to_have_value(samples)
+    table = page.locator("#result .sheet").first
+    table.locator("input").fill("17")
+    expect(table.locator("tbody tr:visible")).to_have_count(1)
+    with page.expect_download() as item:
+        table.locator("button").click()
+    assert len(item.value.path().read_text(encoding="utf-8-sig").splitlines()) == 2
+    page.locator("#back").click()
+
+    page.locator('#cards a[href="#equations"]').click()
+    page.locator(".practice button").first.click()
+    page.get_by_role("button", name="要復習を解き直す", exact=False).click()
+    page.locator(".practice textarea").fill("検算済み")
+    page.get_by_role("button", name="答え合わせ", exact=True).click()
+    page.get_by_role("spinbutton", name="部分点").fill("3")
+    page.get_by_role("button", name="点で記録", exact=True).click()
+    expect(page.locator(".practice > .work-actions strong")).to_contain_text("3/30点")
+    page.locator("#back").click()
 
 
 def exercise(browser, folder, url, file):
@@ -198,6 +293,7 @@ def exercise(browser, folder, url, file):
         if file.startswith("dist/"):
             context.set_offline(True)
         check_examples(page)
+        check_import_and_review(page)
         check(page, folder)
         assert not errors, errors
         print(f"{file} の全51本を確認しました。")

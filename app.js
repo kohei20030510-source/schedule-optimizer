@@ -6,7 +6,8 @@
   };
   const { classroom, operations, study, materials, math, campus } = window.manabi;
   const sets = { classroom: classroom.concat(operations), study: study.concat(materials), math, campus };
-  const collections = Object.entries(sets).map(([group, items]) => items.map(tool => ({ ...tool, group })));
+  const collections = Object.entries(sets).map(([group, items]) => items.map(tool =>
+    window.manabi.project.attach({ ...tool, group }, window.manabi[group + "Workshop"][tool.id])));
   const featured = [
     { id: "meetings", group: "classroom", title: "面談管理", keywords: "三者面談 希望調整 時間割 連絡 予約",
       description: "複数の面談室で希望を調整し、確定した枠を残して再配置します。" },
@@ -96,11 +97,11 @@
     const card = element("div", "card " + tool.group);
     const link = element("a");
     link.href = "#" + tool.id;
-    const top = element("div", "category", tool.studio ? "保存・再編集" : categories[tool.group]);
+    const top = element("div", "category", categories[tool.group]);
     top.prepend(badge(tool));
     const title = element("h2", "", tool.title);
     title.append(icon("arrow"));
-    link.append(top, title, element("p", "", tool.description));
+    link.append(top, title, element("p", "", tool.extension?.summary ?? tool.description));
     card.append(link, favoriteButton(tool));
     return card;
   }
@@ -165,7 +166,13 @@
     input.id = caption.htmlFor;
     input.name = key;
     input.autocomplete = "off";
-    block.append(caption, input);
+    if (input.tagName === "TEXTAREA") {
+      const row = element("div", "row input-title");
+      const loadText = button("ファイル入力", "bare", () => work.importText(input, field));
+      loadText.setAttribute("aria-label", label + "にファイルから入力");
+      row.append(caption, loadText);
+      block.append(row, input);
+    } else block.append(caption, input);
     if (hint) {
       const help = element("p", "hint", hint);
       help.id = "hint-" + key;
@@ -175,8 +182,7 @@
     return block;
   }
 
-  function readFields() {
-    const values = {};
+  function validateFields() {
     for (const field of currentTool.fields) {
       const input = $("field-" + field.key);
       const value = input.value.trim();
@@ -197,9 +203,7 @@
         input.focus();
         throw new Error("「" + field.label + "」の入力欄　" + message);
       }
-      values[field.key] = value;
     }
-    return values;
   }
 
   function save(filename, data, type) {
@@ -245,14 +249,19 @@
 
   const ui = { el: element, btn: button, icon, announce, save, csv, backup, restore };
 
+  const work = window.manabi.workspace({ ...ui, clear: clearResult, show: showResult });
+
   function resultTable(table, index) {
     const section = element("section", "sheet");
     const top = element("div", "row");
-    const save = button("CSV保存", "bare", () => download(table, index));
+    const visible = { ...table };
+    const save = button("CSV保存", "bare", () => download(visible, index));
     save.prepend(icon("csv"));
+    const title = table.title || currentTool.title;
     if (table.title) top.append(element("h4", "", table.title));
-    save.setAttribute("aria-label", (table.title || currentTool.title) + "をCSV保存");
+    save.setAttribute("aria-label", title + "をCSV保存");
     top.append(save);
+    section.append(top);
     const wrap = element("div", "table-scroll");
     const grid = element("table");
     const head = grid.createTHead().insertRow();
@@ -262,13 +271,53 @@
       head.append(cell);
     }
     const body = grid.createTBody();
-    for (const row of table.rows) {
+    const lines = table.rows.map(row => {
       const tr = body.insertRow();
       for (const cell of row) tr.insertCell().textContent = cell;
+      return tr;
+    });
+    if (table.rows.length >= 8) {
+      const filter = element("div", "row-filter screen");
+      const search = element("input");
+      search.type = "search";
+      search.autocomplete = "off";
+      search.placeholder = "この表を絞り込む";
+      search.setAttribute("aria-label", title + "を絞り込む");
+      const info = element("span");
+      info.setAttribute("role", "status");
+      const haystacks = table.rows.map(row => normalize(row.join(" ")));
+      search.oninput = () => {
+        const terms = normalize(search.value.trim()).split(/\s+/);
+        visible.rows = table.rows.filter((row, i) => {
+          lines[i].hidden = !terms.every(term => haystacks[i].includes(term));
+          return !lines[i].hidden;
+        });
+        info.textContent = visible.rows.length + " / " + lines.length + "行　表の出力は表示中の行のみ";
+      };
+      search.oninput();
+      filter.append(search, info);
+      section.append(filter);
     }
     wrap.append(grid);
-    section.append(top, wrap);
-    return section;
+    section.append(wrap);
+    return { section, visible };
+  }
+
+  function barChart({ title, rows, unit }) {
+    const figure = element("figure", "work-bars");
+    figure.append(element("figcaption", "", title));
+    const max = Math.max(1, ...rows.map(([, n]) => n));
+    for (const [label, number] of rows) {
+      const line = element("div");
+      const bar = element("progress");
+      bar.max = max;
+      bar.value = number;
+      bar.setAttribute("aria-label", label);
+      const amount = number.toLocaleString("ja-JP", { maximumSignificantDigits: 10 });
+      line.append(element("span", "", label), bar, element("span", "", amount + (unit || "")));
+      figure.append(line);
+    }
+    return figure;
   }
 
   async function copyResult(data, details) {
@@ -291,13 +340,17 @@
     }
   }
 
-  function resultText(text, splitQuestions) {
+  function resultText(text, splitQuestions, answerLines = 0) {
     const body = element("div", "body-text");
     if (splitQuestions) {
       // Keep a short question or its solution together when printing.
       const blocks = text.split(/\n\n(?=問\d+)/);
       if (blocks.length <= 6) body.classList.add("spacious");
-      for (const block of blocks) body.append(element("p", "question", block));
+      for (const block of blocks) {
+        const question = element("p", "question", block);
+        for (let i = 0; i < answerLines; i++) question.append(element("span", "writing-line"));
+        body.append(question);
+      }
     } else {
       body.textContent = text;
     }
@@ -343,6 +396,8 @@
 
   function showResult(data) {
     const result = $("result");
+    $("error").hidden = true;
+    $("error").textContent = "";
     result.replaceChildren();
     $("actions").hidden = false;
     if (data.title) result.append(element("h3", "", data.title));
@@ -360,9 +415,11 @@
       }
       result.append(metrics);
     }
-    if (data.text) result.append(resultText(data.text, currentTool.group === "math"));
+    if (data.text) result.append(resultText(data.text, currentTool.group === "math", data.answerLines));
     if (data.plot) result.append(scatter(data.plot));
-    if (data.tables) result.append(...data.tables.map(resultTable));
+    if (data.bars?.rows.length) result.append(barChart(data.bars));
+    const tables = (data.tables || []).map(resultTable);
+    result.append(...tables.map(t => t.section));
     if (data.note) result.append(element("p", "note", data.note));
     const details = element("details");
     if (data.answers) {
@@ -375,10 +432,11 @@
       };
       result.append(details, element("p", "hint screen", "解答を開くと、コピーと印刷に解答も含まれます。"));
     }
-    $("copy").onclick = () => copyResult(data, details);
+    $("copy").onclick = () => copyResult({ ...data, tables: tables.map(t => t.visible) }, details);
   }
 
   function clearResult(message) {
+    $("work-widgets").replaceChildren();
     $("result").replaceChildren(element("p", "empty", message));
     $("actions").hidden = true;
     $("copy").onclick = null;
@@ -389,7 +447,8 @@
   function calculate(interactive) {
     $("error").hidden = true;
     try {
-      showResult(currentTool.run(readFields()));
+      validateFields();
+      work.run();
       if (interactive) {
         if (window.matchMedia("(max-width: 800px)").matches) $("output").scrollIntoView();
         $("result").focus({ preventScroll: true });
@@ -403,16 +462,6 @@
     }
   }
 
-  function fillForm(sample) {
-    for (const field of currentTool.fields) {
-      const input = $("field-" + field.key);
-      input.removeAttribute("aria-invalid");
-      input.value = sample ? currentTool.example[field.key] : field.initial ?? field.options?.[0][0] ?? "";
-    }
-    if (sample) calculate(false);
-    else clearResult("入力を終えたら「" + currentTool.action + "」を押してください。");
-  }
-
   function openTool(tool) {
     $("back").href = favoritesOnly ? "#saved" : "#home";
     $("back").lastElementChild.textContent = favoritesOnly ? "お気に入りに戻る" : "一覧に戻る";
@@ -422,7 +471,7 @@
     const heading = element("h1", "", tool.title);
     heading.tabIndex = -1;
     text.append(element("div", "category", categories[tool.group]), heading,
-      element("p", "", tool.description));
+      element("p", "", tool.extension?.summary ?? tool.description));
     head.replaceChildren(badge(tool), text, favoriteButton(tool));
     $("studio-area").hidden = !tool.studio;
     $("simple").hidden = !!tool.studio;
@@ -439,9 +488,11 @@
       heading.focus({ preventScroll: true });
       return;
     }
-    $("fields").replaceChildren(...tool.fields.map(buildField));
+    const extra = tool.extension.fields;
+    $("fields").replaceChildren(...tool.fields.slice(0, tool.fields.length - extra.length).map(buildField));
+    $("advanced-fields").replaceChildren(...extra.map(buildField));
     $("run").replaceChildren(tool.action, icon("arrow"));
-    fillForm(true);
+    work.open(tool);
     heading.focus({ preventScroll: true });
   }
 
@@ -451,7 +502,9 @@
     const returning = currentTool && !tool ? currentTool.id : "";
     if (!currentTool && tool) lastScroll = window.scrollY;
     $("studio-area").replaceChildren();
+    work.close();
     $("fields").replaceChildren();
+    $("advanced-fields").replaceChildren();
     clearResult("");
     currentTool = tool;
     $("workspace").hidden = !tool;
@@ -494,6 +547,7 @@
     if (!window.confirm("このタブの全ツールの入力・採点結果・作業履歴を消去しますか？ お気に入りと保存したファイル、クリップボードの内容は残ります。")) return;
     $("guide").close();
     drafts.clear();
+    work.discard();
     $("query").value = "";
     lastScroll = 0;
     lastList = "";
@@ -517,14 +571,12 @@
   });
   $("editor").oninput = event => {
     event.target.removeAttribute("aria-invalid");
-    clearResult("入力内容が変わりました。「" + currentTool.action + "」で結果を更新できます。");
+    work.edit();
   };
   $("editor").onsubmit = event => {
     event.preventDefault();
     calculate(true);
   };
-  $("sample").onclick = () => fillForm(true);
-  $("reset").onclick = () => fillForm(false);
   $("print").onclick = () => window.print();
   history.scrollRestoration = "manual";
   window.addEventListener("hashchange", route);

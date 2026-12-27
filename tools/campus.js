@@ -333,14 +333,20 @@
     ["密度", { "kg/m³": 1, "g/cm³": 1000, "kg/L": 1000, "g/m³": 0.001 }],
   ];
   const quantity = number("quantity", "数値", -1e12, 1e12);
-  function convertUnits(values) {
-    const { quantity: value } = readNumbers([quantity], values);
-    const item = unitGroups.find(([, ratios]) => Object.hasOwn(ratios, values.unit));
+
+  function factorsFor(unit) {
+    const item = unitGroups.find(([, ratios]) => Object.hasOwn(ratios, unit));
     if (!item) throw new Error("換算前の単位を選んでください。");
     const [category, ratios] = item;
+    const factors = Object.entries(ratios).map(([name, ratio]) => [name, ratios[unit] / ratio]);
+    return { category, factors };
+  }
+
+  function convertUnits(values) {
+    const { quantity: value } = readNumbers([quantity], values);
+    const { category, factors } = factorsFor(values.unit);
     if (category === "密度" && value < 0) throw new Error("密度は0以上にしてください。");
-    const rows = Object.entries(ratios).map(([name, ratio]) =>
-      [name, format(value * (ratios[values.unit] / ratio))]);
+    const rows = factors.map(([name, factor]) => [name, format(value * factor)]);
     return {
       title: category + "の換算",
       tables: [{ headers: ["単位", "換算値"], rows }],
@@ -420,7 +426,7 @@
       keywords: "応力 MPa kgf J kWh 実験 機械", action: "単位を換算する",
       fields: [quantity, { key: "unit", label: "換算前の単位", type: "select",
         options: unitGroups.flatMap(([label, units]) => Object.keys(units).map(name => [name, label + "　" + name])) }],
-      example: { quantity: "2.5", unit: "MPa" }, run: convertUnits,
+      example: { quantity: "2.5", unit: "MPa" }, run: convertUnits, factorsFor,
     },
     {
       id: "rotation", title: "トルクと動力の換算", description: "回転速度から軸の角速度を計算し、トルクと動力を相互に換算します。",

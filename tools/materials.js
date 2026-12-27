@@ -61,16 +61,16 @@
   }
 
   // 先頭から必要な件数だけ、未選択の要素と入れ替える。
-  function draw(candidates, size) {
+  function draw(candidates, size, random) {
     const items = [...candidates];
     for (let i = 0; i < size; i++) {
-      const j = i + Math.floor(Math.random() * (items.length - i));
+      const j = i + Math.floor(random() * (items.length - i));
       [items[i], items[j]] = [items[j], items[i]];
     }
     return items.slice(0, size);
   }
 
-  function choice({ pairs, direction, count }) {
+  function choice({ pairs, direction, count }, random = Math.random) {
     if (!["en-ja", "ja-en"].includes(direction)) throw new Error("出題の向きを選んでください。");
     const prompts = new Map();
     const groups = new Map();
@@ -91,10 +91,10 @@
     if (candidates.length < 4) throw new Error("異なる正解が4種類以上になるように単語を入力してください。");
     const size = count ? integer(count, "出題数", 1, candidates.length) : candidates.length;
     const answers = [];
-    const rows = draw(candidates, size).map((group, i) => {
-      const prompt = draw(group.prompts, 1)[0];
-      const others = draw(candidates.filter(candidate => candidate !== group), 3);
-      const choices = draw([group, ...others], 4);
+    const rows = draw(candidates, size, random).map((group, i) => {
+      const prompt = draw(group.prompts, 1, random)[0];
+      const others = draw(candidates.filter(candidate => candidate !== group), 3, random);
+      const choices = draw([group, ...others], 4, random);
       const letter = "ABCD"[choices.indexOf(group)];
       answers.push(`${i + 1}. ${letter}　${prompt} → ${group.answer}`);
       return [i + 1, prompt, ...choices.map(item => item.answer)];
@@ -212,7 +212,7 @@
     return ids;
   }
 
-  function picker({ first, last, count, include, exclude, order }) {
+  function picker({ first, last, count, include, exclude, order }, random = Math.random) {
     const start = integer(first, "最初の問題番号", 1, 10000);
     const end = integer(last, "最後の問題番号", start, 10000);
     const size = integer(count, "抽出数", 1, Math.min(200, end - start + 1));
@@ -228,8 +228,8 @@
       if (!skipped.has(id) && !required.has(id)) pool.push(id);
     }
     if (size - required.size > pool.length) throw new Error("除外後の問題数が抽出数より少なくなっています。");
-    const picked = [...required, ...draw(pool, size - required.size)];
-    const ordered = order === "asc" ? picked.sort((a, b) => a - b) : draw(picked, size);
+    const picked = [...required, ...draw(pool, size - required.size, random)];
+    const ordered = order === "asc" ? picked.sort((a, b) => a - b) : draw(picked, size, random);
     return {
       title: `抽出した問題（全${size}問）`,
       text: ordered.join("、"),

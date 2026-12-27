@@ -16,7 +16,7 @@
 
   function worksheet(id, topic, title, description, keywords, types) {
     const choices = [["mixed", "総合演習"], ...types.map(([key, label]) => [key, label])];
-    return {
+    const tool = {
       id, title, description, keywords,
       action: "問題を作成",
       fields: [
@@ -29,7 +29,11 @@
         }
       ],
       example: { kind: "mixed", count: "6", seed: "" },
-      run({ kind, count, seed = "" }) {
+      run(values) {
+        const { title, text, answers } = tool.generate(values);
+        return { title, text, answers };
+      },
+      generate({ kind, count, seed = "" }) {
         const selected = types.filter(([key]) => kind === "mixed" || key === kind);
         if (!selected.length) throw new Error("出題形式を選んでください。");
         const size = Number(count);
@@ -44,27 +48,31 @@
         const random = randomSource(serial);
         const questions = new Set();
         const solutions = [];
+        const items = [];
         // 各形式を一巡させ、混合プリントで出題数の差が1問以内になるようにする。
         let remaining = [];
         for (let i = 1; i <= size; i++) {
           if (!remaining.length) remaining = [...selected];
-          const [[, , generate]] = remaining.splice(random.int(0, remaining.length - 1), 1);
+          const [[format, label, generate]] = remaining.splice(random.int(0, remaining.length - 1), 1);
           let item = generate(random);
           for (let trial = 0; questions.has(item.question) && trial < 100; trial++) {
             item = generate(random);
           }
           if (questions.has(item.question)) throw new Error("別のプリント番号を指定してください。");
           questions.add(item.question);
+          items.push({ ...item, format, label });
           solutions.push(`問${i}　${item.answer}\n${item.work}`);
         }
         const label = choices.find(([key]) => key === kind)[1];
         return {
+          items, serial,
           title: `${topic}　${label}（No. ${serial}）`,
           text: [...questions].map((q, i) => `問${i + 1}　${q}`).join("\n\n").replaceAll("-", "−"),
           answers: solutions.join("\n\n").replaceAll("-", "−")
         };
       }
     };
+    return tool;
   }
 
   // 係数は最高次から定数項の順。分数や根号は小数に直さずに表示する。

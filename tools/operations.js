@@ -248,15 +248,15 @@
     };
   }
 
-  function shuffle(items) {
+  function shuffle(items, random) {
     for (let i = items.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(random() * (i + 1));
       [items[i], items[j]] = [items[j], items[i]];
     }
     return items;
   }
 
-  function seatPlanner({ students, rowCount, columnCount, blocked, front }) {
+  function seatPlanner({ students, rowCount, columnCount, blocked, front }, random = Math.random) {
     const height = integer(rowCount, "前後の列数", 1, 20);
     const width = integer(columnCount, "横の席数", 1, 12);
     const ids = new Set();
@@ -278,11 +278,11 @@
       seats[position] = "指定空席";
     }
     const free = seats.map((_, i) => i).filter(i => seats[i] === "空き");
-    const firstRow = shuffle(free.filter(i => i < width));
+    const firstRow = shuffle(free.filter(i => i < width), random);
     if (ids.size > free.length) throw new Error(`使える座席が${ids.size - free.length}席足りません。`);
     if (priority.size > firstRow.length) throw new Error("最前列の席数が希望者数より少ないため、空席か希望者を見直してください。");
     for (const id of priority) seats[firstRow.pop()] = id;
-    const rest = shuffle(free.filter(i => seats[i] === "空き"));
+    const rest = shuffle(free.filter(i => seats[i] === "空き"), random);
     for (const id of ids) if (!priority.has(id)) seats[rest.pop()] = id;
     return {
       title: "座席表（上が黒板側）",
@@ -296,7 +296,7 @@
     };
   }
 
-  function coursePlan({ subjects, duration, start, capacities }) {
+  function coursePlan({ subjects, duration, start, capacities }, reportLesson) {
     const minutesPerLesson = integer(duration, "1コマの時間", 1, 300);
     const startDay = dayNumber(start, "講習開始日");
     const labels = new Set();
@@ -330,6 +330,7 @@
         const deficit = p => p.needed * (allocated + 1) - p.scheduled * required;
         const next = plans.reduce((a, b) => deficit(a) >= deficit(b) ? a : b);
         next.scheduled++;
+        reportLesson?.(i, next.name, next.completed + next.scheduled);
         weekly.set(next.name, (weekly.get(next.name) ?? 0) + 1);
         allocated++;
       }
@@ -434,7 +435,9 @@
           hint: "開始日から7日ごとの空きコマ数を空白で区切ります。休講の週は0とし、最大52週まで入力できます。", placeholder: "3 4 0 4" },
       ],
       example: { subjects: "数学 480 1\n英語 320 0\n国語 150 0", duration: "80", start: "2027-07-19", capacities: "3 4 0 4 2" },
-      run: coursePlan,
+      run: values => coursePlan(values),
+      // 日別の割り当てには表示用の文字列を再解析せず、同じ計算から各コマの順序を渡す。
+      distribute: coursePlan,
     },
   ];
 
